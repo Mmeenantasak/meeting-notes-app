@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meeting-notes-v2';
+const CACHE_NAME = 'meeting-notes-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -25,7 +25,8 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  if (event.request.url.includes('firestore') || event.request.url.includes('googleapis')) return;
+  const u = event.request.url;
+  if (u.includes('firestore') || u.includes('googleapis') || u.includes('gstatic.com') || u.includes('firebase') || u.includes('accounts.google')) return;
 
   event.respondWith(
     fetch(event.request)
