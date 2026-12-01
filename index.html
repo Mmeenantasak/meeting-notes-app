@@ -80,8 +80,8 @@
         html, body {
             margin: 0;
             padding: 0;
+            width: 100%;
             height: 100%;
-            height: 100dvh;
             overflow: hidden;
             touch-action: manipulation;
             overscroll-behavior: none;
@@ -93,7 +93,6 @@
             letter-spacing: 0.01em;
             background-color: var(--bg-gradient-start);
             background-image: var(--bg-ambient);
-            background-attachment: fixed;
             color: var(--text-primary);
             line-height: 1.5;
         }
@@ -116,10 +115,15 @@
         }
 
         #app-container {
+            position: fixed;
+            top: var(--app-top, 0px);
+            left: 0;
+            right: 0;
             display: flex;
             flex-direction: column;
             height: var(--app-vh, 100dvh);
             max-height: var(--app-vh, 100dvh);
+            overflow: hidden;
             padding-top: max(0.35rem, env(safe-area-inset-top));
             padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
             padding-left: max(0.4rem, env(safe-area-inset-left));
@@ -135,6 +139,8 @@
             background: #080A10 !important;
         }
         #app-container.ratio-mode {
+            position: relative;
+            top: 0;
             background-color: var(--bg-gradient-start);
             background-image: var(--bg-ambient);
             box-shadow: 0 0 0 1px var(--border-color), 0 0 60px rgba(0, 0, 0, 0.8);
@@ -556,20 +562,23 @@
         #transcript-textarea {
             flex: 1;
             width: 100%;
+            min-height: 80px;
             padding: 0.95rem 1.05rem 2.5rem;
             resize: none;
             font-family: 'Sarabun', sans-serif;
             font-size: max(16px, calc(17px * var(--text-scale))) !important;
             font-weight: 400;
             line-height: 1.7;
+            text-rendering: optimizeSpeed;
+            font-kerning: none;
             background: transparent !important;
             color: var(--text-primary) !important;
             border: none;
             outline: none !important;
             box-shadow: none !important;
-            overflow-y: scroll;
+            overflow-y: auto;
+            overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
-            contain: layout style;
         }
 
         /* Save Status inside Header (locked min-width so adjacent buttons never jiggle) */
@@ -653,7 +662,7 @@
         #app-container.seating-mode #seating-panel {
             display: flex !important;
             flex-shrink: 0;
-            max-height: 55vh;
+            max-height: 48%;
             overflow-y: auto;
         }
         #app-container.seating-mode #main-container { flex: 1; min-height: 0; }
@@ -1315,25 +1324,55 @@
         }
 
 
-        /* ── Frosted Translucent Surfaces (iPadOS / macOS Glass) ── */
+        /* ── Frosted Translucent Surfaces (Desktop Glass + Fast iOS/Touch Fallback) ── */
         #participants-card,
         #textarea-card,
         #seating-panel {
-            backdrop-filter: blur(20px) saturate(145%);
-            -webkit-backdrop-filter: blur(20px) saturate(145%);
             box-shadow: var(--panel-shadow);
         }
-        #hamburger-btn,
-        .hdr-dropdown-btn {
-            backdrop-filter: blur(14px) saturate(135%);
-            -webkit-backdrop-filter: blur(14px) saturate(135%);
+        @media (hover: hover) and (pointer: fine) {
+            #participants-card,
+            #textarea-card,
+            #seating-panel {
+                backdrop-filter: blur(12px) saturate(130%);
+                -webkit-backdrop-filter: blur(12px) saturate(130%);
+            }
+            #hamburger-btn,
+            .hdr-dropdown-btn {
+                backdrop-filter: blur(10px) saturate(125%);
+                -webkit-backdrop-filter: blur(10px) saturate(125%);
+            }
+            #hamburger-menu,
+            .dd-panel,
+            .modal-box {
+                background: var(--bg-glass-elevated);
+                backdrop-filter: blur(18px) saturate(140%);
+                -webkit-backdrop-filter: blur(18px) saturate(140%);
+            }
         }
-        #hamburger-menu,
-        .dd-panel,
-        .modal-box {
-            background: var(--bg-glass-elevated);
-            backdrop-filter: blur(26px) saturate(155%);
-            -webkit-backdrop-filter: blur(26px) saturate(155%);
+        /* iOS / Touch devices: skip expensive live GPU blur to prevent typing lag & Safari textarea blanking */
+        @supports (-webkit-touch-callout: none) {
+            #participants-card,
+            #textarea-card,
+            #seating-panel,
+            #hamburger-btn,
+            .hdr-dropdown-btn,
+            #save-status,
+            #hamburger-menu,
+            .dd-panel,
+            .modal-box,
+            .login-btn.guest {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+            #participants-card,
+            #textarea-card,
+            #seating-panel,
+            #hamburger-menu,
+            .dd-panel,
+            .modal-box {
+                background: var(--bg-glass-elevated);
+            }
         }
 
         /* ── Login Screen ── */
@@ -1428,16 +1467,57 @@
         @media (max-width: 1024px) {
             #main-container { flex-direction: column; overflow: hidden; }
             #left-panel {
-                flex-basis: 38vh;
+                flex: 0 1 36%;
                 min-width: unset;
-                flex-shrink: 0;
-                max-height: 68vh;
+                min-height: 84px;
+                max-height: 55%;
                 overflow-y: auto;
                 -webkit-overflow-scrolling: touch;
             }
-            #right-panel { flex: 1 1 auto; min-height: 0; }
+            #right-panel {
+                flex: 1 1 55%;
+                min-height: 130px;
+            }
             #resizer { display: none; }
             #app-container:not(.seating-mode) #horizontal-resizer { display: block; }
+
+            /* Keep textarea generous & visible when virtual keyboard opens on iPhone/iPad portrait */
+            body.keyboard-open #app-header {
+                padding: 0.1rem 0.2rem;
+                gap: 0.22rem;
+                row-gap: 0.18rem;
+            }
+            body.keyboard-open #left-panel {
+                flex-basis: 30% !important;
+                height: auto !important;
+                min-height: 78px !important;
+                max-height: 34% !important;
+            }
+            body.keyboard-open #participants-card {
+                padding: 0.35rem 0.5rem;
+                gap: 0.25rem;
+            }
+            body.keyboard-open #participants-header .search-box-wrap {
+                display: none;
+            }
+            body.keyboard-open .participant-box {
+                min-height: 36px;
+                padding: 0.25rem 0.4rem;
+            }
+            body.keyboard-open #horizontal-resizer {
+                height: 10px;
+                min-height: 10px;
+                padding: 3px 0;
+            }
+            body.keyboard-open #right-panel {
+                min-height: 120px !important;
+            }
+            body.keyboard-open #app-container.seating-mode #seating-panel {
+                max-height: 34% !important;
+                height: auto !important;
+                flex-basis: auto !important;
+                padding: 0.35rem 0.5rem;
+            }
         }
 
         @media (max-width: 768px) {
@@ -1446,7 +1526,10 @@
                 width: 100%;
                 justify-content: flex-end;
                 margin-left: 0;
+                overflow-x: auto;
+                scrollbar-width: none;
             }
+            .hdr-right::-webkit-scrollbar { display: none; }
         }
 
         @media (max-width: 640px) {
@@ -1456,11 +1539,11 @@
                 max-width: 155px;
             }
             .hdr-sep { display: none; }
-            .quick-btn { padding: 0 0.55rem; font-size: 0.74rem; height: 32px; }
+            .quick-btn { padding: 0 0.5rem; font-size: 0.72rem; height: 32px; }
             .quick-btn span.q-lbl { display: none; }
-            #quick-layout-btn { min-width: 112px; }
-            #auto-voice-btn { min-width: 138px; }
-            #save-status { height: 32px; min-width: 76px; }
+            #quick-layout-btn { min-width: 100px; }
+            #auto-voice-btn { min-width: 124px; }
+            #save-status { height: 32px; min-width: 70px; }
         }
 
         @keyframes spin { to { transform: rotate(360deg); } }
@@ -2300,7 +2383,10 @@ function getDocMillis(ts) {
 }
 
 // ── Save Status ──
+let _lastSaveState = null;
 function setSaveState(state) {
+    if (state === _lastSaveState) return;
+    _lastSaveState = state;
     const pill = document.getElementById('save-status');
     const txt = document.getElementById('save-text');
     const spin = document.getElementById('save-spinner');
@@ -2327,6 +2413,19 @@ function setSaveState(state) {
     }
 }
 
+const debouncedWritePartShadow = debounce(() => {
+    const taEl = document.getElementById('transcript-textarea');
+    if (!taEl) return;
+    const currentVal = taEl.value;
+    if (!currentPartId) {
+        safeStorage.setItem('mn_unsaved_draft', currentVal);
+    } else {
+        writePendingPartShadow(currentPartId, currentVal);
+        const p = parts.find(x => x.id === currentPartId);
+        if (p) p.content = currentVal;
+    }
+}, 400);
+
 function markUnsaved(scope = 'part') {
     hasUnsavedChanges = true;
     if (scope === 'session') {
@@ -2336,16 +2435,12 @@ function markUnsaved(scope = 'part') {
         }
         return;
     }
-    const currentVal = document.getElementById('transcript-textarea').value;
     if (!currentPartId) {
-        safeStorage.setItem('mn_unsaved_draft', currentVal);
         setSaveState('draft');
     } else {
-        writePendingPartShadow(currentPartId, currentVal);
-        const p = parts.find(x => x.id === currentPartId);
-        if (p) p.content = currentVal;
         setSaveState((!isOffline && !navigator.onLine) ? 'local-queued' : 'unsaved');
     }
+    debouncedWritePartShadow();
 }
 
 document.getElementById('save-status').addEventListener('click', () => {
@@ -3276,8 +3371,14 @@ function insertSpeakerLine(speakerName) {
 
     ta.scrollTop = ta.scrollHeight;
     if (mainC) {
-        requestAnimationFrame(() => { mainC.scrollTop = savedScroll; });
-        setTimeout(() => { mainC.scrollTop = savedScroll; }, 320);
+        requestAnimationFrame(() => {
+            mainC.scrollTop = savedScroll;
+            if (typeof updateAppViewport === 'function') updateAppViewport();
+        });
+        setTimeout(() => {
+            mainC.scrollTop = savedScroll;
+            if (typeof updateAppViewport === 'function') updateAppViewport();
+        }, 320);
     }
 
     markUnsaved();
@@ -3506,6 +3607,9 @@ ta.addEventListener('input', () => {
     markUnsaved();
     debouncedSavePart();
 }, {passive: true});
+ta.addEventListener('blur', () => {
+    if (hasUnsavedChanges) debouncedWritePartShadow.flush();
+});
 
 // ── Quick Action Buttons & Menu Tools ──
 document.getElementById('add-btn').addEventListener('click', () => { openEditName(null, ''); closeMenu(); });
@@ -4874,8 +4978,8 @@ async function deletePartItem(p) {
 }
 
 // ── Auto-save (Firestore batch + Parallel Local Shadow Backup) ──
-const debouncedSavePart = debounce(saveCurrentPart, 750);
-const _rawDebouncedSaveSession = debounce(saveCurrentSession, 750);
+const debouncedSavePart = debounce(saveCurrentPart, 1500);
+const _rawDebouncedSaveSession = debounce(saveCurrentSession, 1000);
 const debouncedSaveSession = Object.assign(
     function (...args) {
         if (currentSessionId) writePendingSessionShadow(currentSessionId);
@@ -5839,6 +5943,7 @@ updateOfflineBadge();
 // ── Flush local backup & cloud sync on tab hide / iOS app switch / unload ──
 function persistShadowNow() {
     if (!hasUnsavedChanges) return;
+    debouncedWritePartShadow.flush();
     if (currentPartId) {
         writePendingPartShadow(currentPartId, ta.value);
     } else {
@@ -5866,24 +5971,64 @@ window.addEventListener('beforeunload', e => {
     }
 });
 
-// ── Mobile Viewport & Orientation Fixes ──
+// ── Mobile Viewport, iOS Safari Keyboard & Orientation Fixes ──
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-if (isIOS) {
-    document.querySelectorAll('input,textarea,select').forEach(el => {
-        el.addEventListener('blur', () => window.scrollTo(0, Math.max(0, document.body.scrollTop || document.documentElement.scrollTop)));
+let _vvRaf = null;
+function updateAppViewport() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const h = Math.round(vv.height);
+    const offsetTop = Math.max(0, Math.round(vv.offsetTop));
+    const isKbOpen = (window.innerHeight - h) > 120 || (window.innerWidth <= 500 && h < 480);
+
+    document.documentElement.style.setProperty('--app-vh', h + 'px');
+    document.body.classList.toggle('keyboard-open', isKbOpen);
+
+    if (isKbOpen) {
+        document.documentElement.style.setProperty('--app-top', offsetTop + 'px');
+    } else {
+        document.documentElement.style.setProperty('--app-top', '0px');
+        if (window.scrollY > 0 || offsetTop > 0) {
+            window.scrollTo(0, 0);
+        }
+    }
+}
+
+function scheduleViewportUpdate() {
+    if (_vvRaf !== null) return;
+    _vvRaf = requestAnimationFrame(() => {
+        _vvRaf = null;
+        updateAppViewport();
     });
 }
 
 if (window.visualViewport) {
-    const updateAppHeight = () => {
-        document.documentElement.style.setProperty('--app-vh', window.visualViewport.height + 'px');
-    };
-    window.visualViewport.addEventListener('resize', updateAppHeight);
+    window.visualViewport.addEventListener('resize', scheduleViewportUpdate);
+    window.visualViewport.addEventListener('scroll', scheduleViewportUpdate);
     window.addEventListener('orientationchange', () => {
-        setTimeout(updateAppHeight, 300);
-        setTimeout(updateAppHeight, 600);
+        setTimeout(updateAppViewport, 250);
+        setTimeout(updateAppViewport, 550);
     });
-    updateAppHeight();
+    updateAppViewport();
+}
+
+if (isIOS) {
+    document.addEventListener('focusin', e => {
+        if (!e.target || !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        scheduleViewportUpdate();
+        setTimeout(updateAppViewport, 150);
+        setTimeout(updateAppViewport, 350);
+    });
+    document.addEventListener('focusout', e => {
+        if (!e.target || !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        setTimeout(() => {
+            if (!document.activeElement || !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+                window.scrollTo(0, 0);
+                document.documentElement.style.setProperty('--app-top', '0px');
+                updateAppViewport();
+            }
+        }, 80);
+    });
 }
 
 // ── Service Worker for PWA ──
