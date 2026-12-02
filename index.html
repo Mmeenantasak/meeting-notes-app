@@ -32,9 +32,10 @@
                 radial-gradient(ellipse 60% 52% at 88% 12%, rgba(212, 196, 255, 0.42) 0%, rgba(212, 196, 255, 0) 68%),
                 radial-gradient(ellipse 65% 58% at 78% 92%, rgba(186, 208, 252, 0.38) 0%, rgba(186, 208, 252, 0) 72%),
                 linear-gradient(160deg, #F5F7FC 0%, #ECEFF8 100%);
-            --bg-panel: rgba(255, 255, 255, 0.66);
-            --bg-glass-elevated: rgba(251, 252, 255, 0.84);
-            --bg-panel-solid: rgba(255, 255, 255, 0.86);
+            --bg-panel: rgba(255, 255, 255, 0.78);
+            --bg-glass-elevated: rgba(252, 253, 255, 0.94);
+            --bg-panel-solid: rgba(255, 255, 255, 0.94);
+            --bg-overlay-solid: #FCFDFF;
             --bg-subtle: rgba(88, 104, 148, 0.075);
             --text-primary: #181D2A;
             --text-secondary: #5E6882;
@@ -58,9 +59,10 @@
                 radial-gradient(ellipse 58% 50% at 90% 10%, rgba(114, 78, 168, 0.22) 0%, rgba(114, 78, 168, 0) 68%),
                 radial-gradient(ellipse 65% 56% at 80% 94%, rgba(46, 86, 148, 0.2) 0%, rgba(46, 86, 148, 0) 72%),
                 linear-gradient(160deg, #0E1118 0%, #141824 100%);
-            --bg-panel: rgba(23, 28, 41, 0.64);
-            --bg-glass-elevated: rgba(25, 30, 44, 0.82);
-            --bg-panel-solid: rgba(31, 37, 54, 0.78);
+            --bg-panel: rgba(23, 28, 41, 0.78);
+            --bg-glass-elevated: rgba(25, 30, 44, 0.94);
+            --bg-panel-solid: rgba(31, 37, 54, 0.92);
+            --bg-overlay-solid: #181D2B;
             --bg-subtle: rgba(182, 196, 238, 0.065);
             --text-primary: #E6EAF4;
             --text-secondary: #8C97B2;
@@ -99,7 +101,7 @@
 
         button { font-family: inherit; }
 
-        textarea, select, input[type="text"], input[type="date"], input[type="number"] {
+        textarea, select, input[type="text"], input[type="date"], input[type="time"], input[type="number"] {
             font-family: inherit;
             font-size: 16px !important; /* Force 16px on iOS to stop auto-zoom */
             background-color: var(--bg-panel-solid);
@@ -1324,11 +1326,21 @@
         }
 
 
-        /* ── Frosted Translucent Surfaces (Desktop Glass + Fast iOS/Touch Fallback) ── */
+        /* ── Frosted Translucent Surfaces (Main Panels) + Solid Opaque Overlays (Zero Text Bleed) ── */
         #participants-card,
         #textarea-card,
         #seating-panel {
             box-shadow: var(--panel-shadow);
+        }
+        #hamburger-menu,
+        .dd-panel,
+        .modal-box,
+        #autocomplete-list,
+        #bulk-autocomplete-list,
+        #seating-multi-ac-list {
+            background: var(--bg-overlay-solid) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
         }
         @media (hover: hover) and (pointer: fine) {
             #participants-card,
@@ -1342,13 +1354,6 @@
                 backdrop-filter: blur(10px) saturate(125%);
                 -webkit-backdrop-filter: blur(10px) saturate(125%);
             }
-            #hamburger-menu,
-            .dd-panel,
-            .modal-box {
-                background: var(--bg-glass-elevated);
-                backdrop-filter: blur(18px) saturate(140%);
-                -webkit-backdrop-filter: blur(18px) saturate(140%);
-            }
         }
         /* iOS / Touch devices: skip expensive live GPU blur to prevent typing lag & Safari textarea blanking */
         @supports (-webkit-touch-callout: none) {
@@ -1358,19 +1363,13 @@
             #hamburger-btn,
             .hdr-dropdown-btn,
             #save-status,
-            #hamburger-menu,
-            .dd-panel,
-            .modal-box,
             .login-btn.guest {
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
             }
             #participants-card,
             #textarea-card,
-            #seating-panel,
-            #hamburger-menu,
-            .dd-panel,
-            .modal-box {
+            #seating-panel {
                 background: var(--bg-glass-elevated);
             }
         }
@@ -1755,7 +1754,10 @@
         <div class="modal-body">
             <div class="form-group">
                 <label class="form-label" style="display:block;margin-bottom:0.4rem;">วางรายชื่อกรรมาธิการ / ผู้เข้าร่วมที่นี่ (1 บรรทัดต่อ 1 ตำแหน่งที่นั่ง):</label>
-                <textarea id="seating-multi-textarea" style="width:100%;height:180px;padding:0.75rem;border-radius:10px;resize:none;font-family:'Sarabun',sans-serif;font-size:0.95rem;line-height:1.55;" placeholder="ใส่รายชื่อคนแรกแถวนี้&#10;ใส่คนถัดไปแถวนี้..."></textarea>
+                <div style="position:relative;">
+                    <textarea id="seating-multi-textarea" style="width:100%;height:180px;padding:0.75rem;border-radius:10px;resize:none;font-family:'Sarabun',sans-serif;font-size:0.95rem;line-height:1.55;" placeholder="ใส่รายชื่อคนแรกแถวนี้&#10;ใส่คนถัดไปแถวนี้..."></textarea>
+                    <div id="seating-multi-ac-list" style="position:absolute;background:var(--bg-overlay-solid);border:1px solid var(--border-color);border-radius:10px;max-height:150px;overflow-y:auto;z-index:650;display:none;margin-top:2px;box-shadow:0 8px 24px rgba(0,0,0,0.45);min-width:220px;max-width:92%;"></div>
+                </div>
             </div>
             
             <div class="form-group">
@@ -1876,9 +1878,19 @@
     <div class="modal-box">
         <div class="modal-header"><h3>เริ่มการประชุมครั้งใหม่</h3><button class="modal-close" type="button" data-close="create-session-modal">&times;</button></div>
         <div class="modal-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;" class="form-group">
+                <div>
+                    <label class="form-label" for="new-session-date">วันที่ประชุม</label>
+                    <input type="date" id="new-session-date" class="form-input">
+                </div>
+                <div>
+                    <label class="form-label" for="new-session-time">เวลาเริ่มประชุม</label>
+                    <input type="time" id="new-session-time" class="form-input">
+                </div>
+            </div>
             <div class="form-group">
-                <label class="form-label" for="new-session-date">วันที่ประชุม</label>
-                <input type="date" id="new-session-date" class="form-input">
+                <label class="form-label" for="new-session-room">ห้องประชุม</label>
+                <input type="text" id="new-session-room" class="form-input" placeholder="เช่น ห้องประชุมกรรมาธิการ CB 401" autocomplete="off">
             </div>
             <div class="form-group" style="margin-bottom:0;">
                 <label class="form-label">ผลัดจดบันทึก (การรันเลขตอน)</label>
@@ -1905,18 +1917,30 @@
     </div>
 </div>
 
-<!-- Edit Session Modal (ครั้งที่ + วันที่ประชุม) -->
+<!-- Edit Session Modal (ครั้งที่ + วันที่ + เวลาเริ่ม + ห้องประชุม) -->
 <div id="edit-session-modal" class="modal-overlay hidden" style="z-index:750;">
-    <div class="modal-box" style="max-width:400px;">
-        <div class="modal-header"><h3>แก้ไขการประชุม</h3><button class="modal-close" type="button" data-close="edit-session-modal">&times;</button></div>
+    <div class="modal-box" style="max-width:440px;">
+        <div class="modal-header"><h3>แก้ไขข้อมูลการประชุม</h3><button class="modal-close" type="button" data-close="edit-session-modal">&times;</button></div>
         <div class="modal-body">
-            <div class="form-group">
-                <label class="form-label" for="edit-session-number">ครั้งที่ประชุม</label>
-                <input type="number" id="edit-session-number" class="form-input" min="1" step="1">
+            <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:0.65rem;" class="form-group">
+                <div>
+                    <label class="form-label" for="edit-session-number">ครั้งที่ประชุม</label>
+                    <input type="number" id="edit-session-number" class="form-input" min="1" step="1">
+                </div>
+                <div>
+                    <label class="form-label" for="edit-session-date">วันที่ประชุม</label>
+                    <input type="date" id="edit-session-date" class="form-input">
+                </div>
             </div>
-            <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label" for="edit-session-date">วันที่ประชุม</label>
-                <input type="date" id="edit-session-date" class="form-input">
+            <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:0.65rem;margin-bottom:0;" class="form-group">
+                <div>
+                    <label class="form-label" for="edit-session-time">เวลาเริ่มประชุม</label>
+                    <input type="time" id="edit-session-time" class="form-input">
+                </div>
+                <div>
+                    <label class="form-label" for="edit-session-room">ห้องประชุม</label>
+                    <input type="text" id="edit-session-room" class="form-input" placeholder="เช่น CB 401" autocomplete="off">
+                </div>
             </div>
         </div>
         <div class="modal-footer">
@@ -2222,8 +2246,37 @@ const debounce = (fn, ms) => {
 
 function toast() {}
 
+function formatLocalDateISO(d = new Date()) {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+}
+
+function parseLocalDateInput(yyyyMmDd) {
+    if (!yyyyMmDd || typeof yyyyMmDd !== 'string') return new Date();
+    const m = yyyyMmDd.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return new Date(yyyyMmDd);
+    return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10), 9, 0, 0);
+}
+
+function stripInterimPreview(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/\u200B\*\(กำลังพูด\.\.\.[^\n]*$/, '')
+        .replace(/ ?\*\(กำลังพูด\.\.\.[^\n]*$/, '');
+}
+
+const _modalCloseHandlers = new Map();
 function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
-function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+function closeModal(id) {
+    document.getElementById(id)?.classList.add('hidden');
+    const fn = _modalCloseHandlers.get(id);
+    if (fn) {
+        _modalCloseHandlers.delete(id);
+        fn();
+    }
+}
 
 function closeAllDropdowns() {
     document.getElementById('dd-committee').classList.add('hidden');
@@ -2242,12 +2295,22 @@ function showConfirm(title, msg) {
     return new Promise(resolve => {
         document.getElementById('confirm-title').textContent = title;
         document.getElementById('confirm-msg').textContent = msg;
-        openModal('confirm-modal');
         const ok = document.getElementById('confirm-ok');
         const cancel = document.getElementById('confirm-cancel');
-        function cleanup(val) { ok.onclick = null; cancel.onclick = null; closeModal('confirm-modal'); resolve(val); }
+        let settled = false;
+        function cleanup(val) {
+            if (settled) return;
+            settled = true;
+            _modalCloseHandlers.delete('confirm-modal');
+            ok.onclick = null;
+            cancel.onclick = null;
+            document.getElementById('confirm-modal')?.classList.add('hidden');
+            resolve(val);
+        }
+        _modalCloseHandlers.set('confirm-modal', () => cleanup(false));
         ok.onclick = () => cleanup(true);
         cancel.onclick = () => cleanup(false);
+        openModal('confirm-modal');
     });
 }
 
@@ -2257,22 +2320,25 @@ function askNumberModal(title, labelText, currentValue) {
         document.getElementById('edit-number-label').textContent = labelText;
         const input = document.getElementById('edit-number-input');
         input.value = currentValue;
-        openModal('edit-number-modal');
-        setTimeout(() => { input.focus(); input.select(); }, 60);
-
         const saveBtn = document.getElementById('edit-number-save');
+        let settled = false;
         const onKey = e => {
             if (e.key === 'Enter') { e.preventDefault(); finish(input.value); }
         };
-        input.addEventListener('keydown', onKey);
-
         function finish(val) {
+            if (settled) return;
+            settled = true;
+            _modalCloseHandlers.delete('edit-number-modal');
             input.removeEventListener('keydown', onKey);
             saveBtn.onclick = null;
-            closeModal('edit-number-modal');
+            document.getElementById('edit-number-modal')?.classList.add('hidden');
             resolve(val);
         }
+        _modalCloseHandlers.set('edit-number-modal', () => finish(null));
+        input.addEventListener('keydown', onKey);
         saveBtn.onclick = () => finish(input.value);
+        openModal('edit-number-modal');
+        setTimeout(() => { input.focus(); input.select(); }, 60);
     });
 }
 
@@ -2348,6 +2414,8 @@ function writePendingSessionShadow(sessionId) {
         columnCount,
         seatingLayout: JSON.parse(JSON.stringify(seatingLayout)),
         partStepMode: curS?.partStepMode || 'odd',
+        meetingRoom: curS?.meetingRoom || '',
+        startTime: curS?.startTime || '',
         localUpdatedAt: Date.now()
     };
     safeStorage.setItem(`mn_pending_sess_${userId}_${sessionId}`, JSON.stringify(payload));
@@ -2416,7 +2484,7 @@ function setSaveState(state) {
 const debouncedWritePartShadow = debounce(() => {
     const taEl = document.getElementById('transcript-textarea');
     if (!taEl) return;
-    const currentVal = taEl.value;
+    const currentVal = stripInterimPreview(taEl.value);
     if (!currentPartId) {
         safeStorage.setItem('mn_unsaved_draft', currentVal);
     } else {
@@ -2690,7 +2758,7 @@ function renderSeatingPanel() {
     chairBtn.textContent = seatingLayout.chairmanSide === 'left' ? 'ประธาน ← ซ้าย' : 'ประธาน → ขวา';
     chairBtn.addEventListener('click', () => {
         seatingLayout.chairmanSide = seatingLayout.chairmanSide === 'left' ? 'right' : 'left';
-        resetSeatingPanelHeight(); renderSeatingPanel(); debouncedSaveSession();
+        resetSeatingPanelHeight(); renderSeatingPanel(); markUnsaved('session'); debouncedSaveSession();
     });
 
     const actionGroup = document.createElement('div');
@@ -2738,16 +2806,16 @@ function renderSeatingPanel() {
         const ok = await showConfirm('ล้างผังที่นั่ง', 'ต้องการล้างตำแหน่งที่นั่งทั้งหมดในรอบนี้หรือไม่? (รายชื่อผู้เข้าร่วมไม่ถูกลบ)');
         if (!ok) return;
         seatingLayout.seats = {};
-        renderSeatingPanel(); debouncedSaveSession(); toast('ล้างผังที่นั่งแล้ว', 'success');
+        renderSeatingPanel(); markUnsaved('session'); debouncedSaveSession(); toast('ล้างผังที่นั่งแล้ว', 'success');
     });
 
     actionGroup.append(seatEditBtn, seatDelBtn, clearBtn);
     controls.append(topCtrl.g, botCtrl.g, seatCtrl.g, chairBtn, actionGroup);
 
-    topCtrl.mBtn.addEventListener('click', () => { if (seatingLayout.rowsTop > 1) { seatingLayout.rowsTop--; resetSeatingPanelHeight(); renderSeatingPanel(); debouncedSaveSession(); } });
-    topCtrl.pBtn.addEventListener('click', () => { seatingLayout.rowsTop++; resetSeatingPanelHeight(); renderSeatingPanel(); debouncedSaveSession(); });
-    botCtrl.mBtn.addEventListener('click', () => { if (seatingLayout.rowsBottom > 1) { seatingLayout.rowsBottom--; resetSeatingPanelHeight(); renderSeatingPanel(); debouncedSaveSession(); } });
-    botCtrl.pBtn.addEventListener('click', () => { seatingLayout.rowsBottom++; renderSeatingPanel(); debouncedSaveSession(); });
+    topCtrl.mBtn.addEventListener('click', () => { if (seatingLayout.rowsTop > 1) { seatingLayout.rowsTop--; resetSeatingPanelHeight(); renderSeatingPanel(); markUnsaved('session'); debouncedSaveSession(); } });
+    topCtrl.pBtn.addEventListener('click', () => { seatingLayout.rowsTop++; resetSeatingPanelHeight(); renderSeatingPanel(); markUnsaved('session'); debouncedSaveSession(); });
+    botCtrl.mBtn.addEventListener('click', () => { if (seatingLayout.rowsBottom > 1) { seatingLayout.rowsBottom--; resetSeatingPanelHeight(); renderSeatingPanel(); markUnsaved('session'); debouncedSaveSession(); } });
+    botCtrl.pBtn.addEventListener('click', () => { seatingLayout.rowsBottom++; renderSeatingPanel(); markUnsaved('session'); debouncedSaveSession(); });
 
     seatCtrl.mBtn.addEventListener('click', () => {
         if (seatingLayout.seatsPerRow <= 2) return;
@@ -2756,13 +2824,13 @@ function renderSeatingPanel() {
             if (dropped.length) toast(`นำออกจากผังที่นั่ง: ${dropped.join(', ')}`, 'info');
         }
         seatingLayout.seatsPerRow--;
-        resetSeatingPanelHeight(); renderSeatingPanel(); debouncedSaveSession();
+        resetSeatingPanelHeight(); renderSeatingPanel(); markUnsaved('session'); debouncedSaveSession();
     });
     seatCtrl.pBtn.addEventListener('click', () => {
         if (seatingLayout.seatsPerRow >= 20) return;
         if (seatingLayout.chairmanSide === 'right') shiftSeatingColumns(1);
         seatingLayout.seatsPerRow++;
-        resetSeatingPanelHeight(); renderSeatingPanel(); debouncedSaveSession();
+        resetSeatingPanelHeight(); renderSeatingPanel(); markUnsaved('session'); debouncedSaveSession();
     });
 
     const wrapper = document.createElement('div');
@@ -2926,6 +2994,7 @@ function attachSeatEvents(el, key) {
                 if (aId !== undefined) seatingLayout.seats[targetKey] = aId; else delete seatingLayout.seats[targetKey];
                 if (bId !== undefined) seatingLayout.seats[key] = bId; else delete seatingLayout.seats[key];
                 toast('สลับตำแหน่งที่นั่งแล้ว', 'success');
+                markUnsaved('session');
                 debouncedSaveSession();
             }
             renderSeatingPanel();
@@ -2955,6 +3024,7 @@ function attachSeatEvents(el, key) {
             showConfirm('นำออกจากที่นั่ง', `ต้องการนำ "${p.name}" ออกจากที่นั่งนี้หรือไม่?`).then(ok => {
                 if (!ok) return;
                 delete seatingLayout.seats[key];
+                markUnsaved('session');
                 debouncedSaveSession();
                 renderSeatingPanel();
             });
@@ -2975,6 +3045,8 @@ let activeAssignStartKey = null;
 function openSeatingMultiAssignModal(startKey) {
     activeAssignStartKey = startKey;
     document.getElementById('seating-multi-textarea').value = '';
+    const acEl = document.getElementById('seating-multi-ac-list');
+    if (acEl) acEl.style.display = 'none';
     
     // Generate live sequence indicator list
     updateSeatingAssignPreview();
@@ -3203,6 +3275,12 @@ document.getElementById('participants-grid').addEventListener('touchstart', e =>
 document.getElementById('participants-grid').addEventListener('touchend', () => clearTimeout(touchTimer));
 document.getElementById('participants-grid').addEventListener('touchmove', () => clearTimeout(touchTimer));
 
+function syncSortableDisabled() {
+    if (!sortableInstance) return;
+    const hasFilter = Boolean(document.getElementById('participants-search')?.value.trim());
+    sortableInstance.option('disabled', !isEditCardsMode || hasFilter);
+}
+
 function initSortable() {
     if (typeof Sortable === 'undefined') return;
     try {
@@ -3211,12 +3289,19 @@ function initSortable() {
             ghostClass: 'sortable-ghost',
             delay: 200,
             delayOnTouchOnly: true,
-            disabled: !isEditCardsMode,
+            disabled: !isEditCardsMode || Boolean(document.getElementById('participants-search')?.value.trim()),
             filter: '.card-action-icon',
             onEnd: evt => {
-                if (evt.oldIndex === undefined || evt.newIndex === undefined) return;
-                const [moved] = participants.splice(evt.oldIndex, 1);
-                participants.splice(evt.newIndex, 0, moved);
+                if (evt.oldIndex === undefined || evt.newIndex === undefined || evt.oldIndex === evt.newIndex) return;
+                const orderedIds = Array.from(document.querySelectorAll('#participants-grid .participant-box'))
+                    .map(el => parseInt(el.dataset.id, 10));
+                if (orderedIds.length === participants.length) {
+                    const byId = new Map(participants.map(p => [p.id, p]));
+                    participants = orderedIds.map(id => byId.get(id)).filter(Boolean);
+                } else {
+                    const [moved] = participants.splice(evt.oldIndex, 1);
+                    participants.splice(evt.newIndex, 0, moved);
+                }
                 markUnsaved('session'); debouncedSaveSession();
             }
         });
@@ -3307,19 +3392,28 @@ function setSpeechBtnUI(active) {
 function appendDictationResult(finalText, interimText) {
     if (!autoVoiceActive) return;
     const textarea = document.getElementById('transcript-textarea');
-    
-    // Clear previous dynamic interim preview if any
-    const valWithoutInterim = textarea.value.replace(/\s*\*\(กำลังพูด\.\.\..*$/, '');
-    
-    if (finalText) {
-        textarea.value = valWithoutInterim + finalText;
-    } else if (interimText) {
-        textarea.value = valWithoutInterim + ` *(กำลังพูด... ${interimText})`;
+
+    // Strip previous dynamic interim preview without eating spaces after ':'
+    let base = stripInterimPreview(textarea.value);
+    if (/:\s*$/.test(base) && !/:\s{2,}$/.test(base)) {
+        base = base.replace(/:\s*$/, ':  ');
     }
-    
-    textarea.scrollTop = textarea.scrollHeight;
-    markUnsaved();
-    debouncedSavePart();
+
+    if (finalText) {
+        const cleanFinal = finalText.replace(/^\s+/, '');
+        const sep = (base.length > 0 && !/[\s\n]$/.test(base)) ? ' ' : '';
+        textarea.value = base + sep + cleanFinal;
+        textarea.scrollTop = textarea.scrollHeight;
+        markUnsaved();
+        debouncedSavePart();
+    } else if (interimText) {
+        const cleanInterim = interimText.trim();
+        if (cleanInterim) {
+            const sep = (base.length > 0 && !/[\s\n]$/.test(base)) ? ' ' : '';
+            textarea.value = base + sep + `\u200B*(กำลังพูด... ${cleanInterim})`;
+            textarea.scrollTop = textarea.scrollHeight;
+        }
+    }
 }
 
 function toggleAutoVoice() {
@@ -3350,7 +3444,7 @@ document.getElementById('auto-voice-btn').addEventListener('click', toggleAutoVo
 
 function insertSpeakerLine(speakerName) {
     const ta = document.getElementById('transcript-textarea');
-    const cleanText = ta.value.replace(/\s*\*\(กำลังพูด\.\.\..*$/, '');
+    const cleanText = stripInterimPreview(ta.value);
     const ins = `\n${speakerName}  :  `;
     ta.value = (cleanText.length > 0 && !cleanText.endsWith('\n')) ? cleanText + ins : cleanText + ins.trimStart();
 
@@ -3454,6 +3548,7 @@ function filterParticipantsGrid() {
         const name = box.querySelector('h3')?.textContent?.toLowerCase() || '';
         box.style.display = (!q || name.includes(q)) ? '' : 'none';
     });
+    syncSortableDisabled();
 }
 
 participantSearchInput.addEventListener('input', filterParticipantsGrid);
@@ -3530,8 +3625,8 @@ function showAutocomplete() {
             badge.textContent = 'ในห้องประชุม';
             item.appendChild(badge);
         }
-        item.addEventListener('mousedown', e => {
-            e.preventDefault();
+        item.addEventListener('mousedown', e => e.preventDefault());
+        item.addEventListener('click', () => {
             document.getElementById('edit-name-input').value = name;
             document.getElementById('edit-name-save').click();
         });
@@ -3582,14 +3677,14 @@ function syncCardActionModesUI() {
     document.getElementById('edit-cards-btn').classList.toggle('edit-active', isEditCardsMode);
     document.getElementById('delete-cards-btn').classList.toggle('active', isDeleteCardsMode);
     if (!sortableInstance) initSortable();
-    if (sortableInstance) sortableInstance.option('disabled', !isEditCardsMode);
+    syncSortableDisabled();
     const grid = document.getElementById('participants-grid');
     grid.classList.toggle('edit-cards-mode', isEditCardsMode);
     grid.classList.toggle('delete-cards-mode', isDeleteCardsMode);
 }
 
-document.getElementById('increase-cols-btn').addEventListener('click', () => { if (columnCount < 12) { updateColumnLayout(columnCount + 1); debouncedSaveSession(); } });
-document.getElementById('decrease-cols-btn').addEventListener('click', () => { if (columnCount > 1) { updateColumnLayout(columnCount - 1); debouncedSaveSession(); } });
+document.getElementById('increase-cols-btn').addEventListener('click', () => { if (columnCount < 12) { updateColumnLayout(columnCount + 1); markUnsaved('session'); debouncedSaveSession(); } });
+document.getElementById('decrease-cols-btn').addEventListener('click', () => { if (columnCount > 1) { updateColumnLayout(columnCount - 1); markUnsaved('session'); debouncedSaveSession(); } });
 document.getElementById('edit-cards-btn').addEventListener('click', () => {
     isEditCardsMode = !isEditCardsMode;
     if (isEditCardsMode) isDeleteCardsMode = false;
@@ -3701,46 +3796,74 @@ function getCaretCoordinates(element, position) {
     return coords;
 }
 
-function getBulkCurrentLineInfo() {
-    const val = bulkTa.value;
-    const pos = bulkTa.selectionStart;
+function getTextareaCurrentLineInfo(taEl) {
+    const val = taEl.value;
+    const pos = taEl.selectionStart;
     const start = val.lastIndexOf('\n', pos - 1) + 1;
     let end = val.indexOf('\n', pos);
     if (end === -1) end = val.length;
     return {start, end, text: val.substring(start, end).trim()};
 }
 
-function showBulkAutocomplete() {
-    const {start, end, text} = getBulkCurrentLineInfo();
-    const val = text.toLowerCase();
-    bulkAcList.innerHTML = '';
-    if (!val || !allNamesCache.length) { bulkAcList.style.display = 'none'; return; }
-    const matches = allNamesCache.filter(n => n.toLowerCase().includes(val)).slice(0, 8);
-    if (!matches.length) { bulkAcList.style.display = 'none'; return; }
+function attachMultiLineAutocomplete(taEl, listEl, prioritizeInMeeting) {
+    function showList() {
+        const {start, end, text} = getTextareaCurrentLineInfo(taEl);
+        const val = text.toLowerCase();
+        listEl.innerHTML = '';
+        if (!val) { listEl.style.display = 'none'; return; }
 
-    const coords = getCaretCoordinates(bulkTa, bulkTa.selectionStart);
-    bulkAcList.style.top = (coords.top - bulkTa.scrollTop + 26) + 'px';
-    bulkAcList.style.left = Math.max(0, Math.min(coords.left + 8, bulkTa.clientWidth - 200)) + 'px';
+        let matches = [];
+        if (prioritizeInMeeting) {
+            const inMeetingSet = new Set(participants.map(p => p.name.toLowerCase()));
+            const m1 = participants.map(p => p.name).filter(n => n.toLowerCase().includes(val)).map(name => ({name, inMeeting: true}));
+            const m2 = allNamesCache.filter(n => n.toLowerCase().includes(val) && !inMeetingSet.has(n.toLowerCase())).slice(0, 8).map(name => ({name, inMeeting: false}));
+            matches = [...m1, ...m2].slice(0, 10);
+        } else {
+            matches = allNamesCache.filter(n => n.toLowerCase().includes(val)).slice(0, 8).map(name => ({name, inMeeting: false}));
+        }
+        if (!matches.length) { listEl.style.display = 'none'; return; }
 
-    matches.forEach(n => {
-        const item = document.createElement('div');
-        item.className = 'ac-item';
-        item.textContent = n;
-        item.addEventListener('mousedown', e => {
-            e.preventDefault();
-            const fullVal = bulkTa.value;
-            bulkTa.value = fullVal.substring(0, start) + n + fullVal.substring(end);
-            bulkTa.selectionStart = bulkTa.selectionEnd = start + n.length;
-            bulkAcList.style.display = 'none';
+        const coords = getCaretCoordinates(taEl, taEl.selectionStart);
+        listEl.style.top = (coords.top - taEl.scrollTop + 26) + 'px';
+        listEl.style.left = Math.max(0, Math.min(coords.left + 8, Math.max(0, taEl.clientWidth - 220))) + 'px';
+
+        matches.forEach(({name, inMeeting}) => {
+            const item = document.createElement('div');
+            item.className = 'ac-item';
+            const sp = document.createElement('span');
+            sp.textContent = name;
+            item.appendChild(sp);
+            if (inMeeting) {
+                const badge = document.createElement('span');
+                badge.className = 'ac-badge';
+                badge.textContent = 'ในห้องประชุม';
+                item.appendChild(badge);
+            }
+            item.addEventListener('mousedown', e => e.preventDefault());
+            item.addEventListener('click', () => {
+                const fullVal = taEl.value;
+                taEl.value = fullVal.substring(0, start) + name + fullVal.substring(end);
+                taEl.selectionStart = taEl.selectionEnd = start + name.length;
+                listEl.style.display = 'none';
+                taEl.dispatchEvent(new Event('input', {bubbles: true}));
+                taEl.focus();
+            });
+            listEl.appendChild(item);
         });
-        bulkAcList.appendChild(item);
-    });
-    bulkAcList.style.display = 'block';
+        listEl.style.display = 'block';
+    }
+
+    taEl.addEventListener('input', showList);
+    taEl.addEventListener('click', showList);
+    taEl.addEventListener('blur', () => setTimeout(() => { listEl.style.display = 'none'; }, 180));
 }
 
-bulkTa.addEventListener('input', showBulkAutocomplete);
-bulkTa.addEventListener('click', showBulkAutocomplete);
-bulkTa.addEventListener('blur', () => setTimeout(() => { bulkAcList.style.display = 'none'; }, 180));
+attachMultiLineAutocomplete(bulkTa, bulkAcList, false);
+attachMultiLineAutocomplete(
+    document.getElementById('seating-multi-textarea'),
+    document.getElementById('seating-multi-ac-list'),
+    true
+);
 
 // ── Safe Excel Import ──
 document.getElementById('import-excel-btn').addEventListener('click', () => {
@@ -3805,42 +3928,80 @@ async function copyTextToClipboard(text, successMsg) {
     }
 }
 
-document.getElementById('copy-text-btn').addEventListener('click', () => { closeMenu(); copyTextToClipboard(ta.value, 'คัดลอกเนื้อหาบันทึกแล้ว'); });
+document.getElementById('copy-text-btn').addEventListener('click', () => { closeMenu(); copyTextToClipboard(stripInterimPreview(ta.value), 'คัดลอกเนื้อหาบันทึกแล้ว'); });
 document.getElementById('copy-names-btn').addEventListener('click', () => {
     closeMenu();
     copyTextToClipboard(participants.map(p => p.name).join('\n'), 'คัดลอกรายชื่อผู้เข้าร่วมแล้ว');
 });
 
+function buildExportMetaAndFilename() {
+    const curComm = committees.find(x => x.id === currentCommitteeId);
+    const curSess = sessions.find(x => x.id === currentSessionId);
+    const curPart = parts.find(x => x.id === currentPartId);
+
+    const dateMs = getDocMillis(curSess?.meetingDate);
+    const dateObj = dateMs ? new Date(dateMs) : new Date();
+    const dateIso = formatLocalDateISO(dateObj);
+    const dateTh = dateObj.toLocaleDateString('th-TH', {day: 'numeric', month: 'long', year: 'numeric'});
+
+    const safeSlug = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_').trim();
+    const nameParts = [];
+    if (curComm?.shortName) nameParts.push(safeSlug(curComm.shortName));
+    if (curSess?.sessionNumber) nameParts.push(`ครั้งที่${curSess.sessionNumber}`);
+    if (curPart?.partNumber) nameParts.push(`ตอนที่${curPart.partNumber}`);
+    nameParts.push(dateIso);
+    const filename = `${nameParts.filter(Boolean).join('_') || ('meeting-notes-' + dateIso)}.doc`;
+
+    const headerLines = [];
+    if (curComm) headerLines.push(curComm.fullName || curComm.shortName);
+    if (curSess) {
+        const metaBits = [`ครั้งที่ ${curSess.sessionNumber}`, `วันที่ ${dateTh}`];
+        if (curSess.startTime) metaBits.push(`เวลาเริ่มประชุม ${curSess.startTime} น.`);
+        if (curSess.meetingRoom) metaBits.push(`ห้องประชุม ${curSess.meetingRoom}`);
+        if (curPart) metaBits.push(`ตอนที่ ${curPart.partNumber}`);
+        headerLines.push(metaBits.join('  |  '));
+    }
+
+    const headerHtml = headerLines.length
+        ? `<div style="margin-bottom:14pt;padding-bottom:8pt;border-bottom:1px solid #999;">` +
+          headerLines.map((ln, idx) => `<div style="font-weight:${idx === 0 ? 'bold' : 'normal'};font-size:${idx === 0 ? '17pt' : '15pt'};">${escapeHtml(ln)}</div>`).join('') +
+          `</div>`
+        : '';
+
+    return {filename, headerHtml};
+}
+
 document.getElementById('download-btn').addEventListener('click', () => {
     closeMenu();
-    const text = ta.value;
+    const text = stripInterimPreview(ta.value);
     if (!text.trim()) { toast('ไม่มีข้อความสำหรับส่งออก', 'info'); return; }
-    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Meeting Notes</title></head><body style="font-family:'TH SarabunPSK','Sarabun',sans-serif;font-size:16pt;white-space:pre-wrap;">${escapeHtml(text)}</body></html>`;
+    const {filename, headerHtml} = buildExportMetaAndFilename();
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escapeHtml(filename)}</title></head><body style="font-family:'TH SarabunPSK','Sarabun',sans-serif;font-size:16pt;line-height:1.5;">${headerHtml}<div style="white-space:pre-wrap;">${escapeHtml(text)}</div></body></html>`;
     const blob = new Blob(['\ufeff', html], {type: 'application/msword;charset=utf-8'});
     const url = URL.createObjectURL(blob);
 
     // Support Share Sheet on iOS standalone PWAs
     if (navigator.share && isSandboxedIframe === false) {
         try {
-            const file = new File([blob], `meeting-notes-${new Date().toISOString().slice(0, 10)}.doc`, { type: 'application/msword' });
+            const file = new File([blob], filename, { type: 'application/msword' });
             if (!navigator.canShare || navigator.canShare({ files: [file] })) {
                 navigator.share({
                     files: [file],
                     title: 'ส่งออกบันทึกการประชุม',
                 }).then(() => { setTimeout(() => URL.revokeObjectURL(url), 1000); toast('ส่งไฟล์บันทึกสำเร็จ', 'success'); })
-                  .catch(() => downloadFallback(url));
+                  .catch(() => downloadFallback(url, filename));
                 return;
             }
         } catch(e) {}
     }
 
-    downloadFallback(url);
+    downloadFallback(url, filename);
 });
 
-function downloadFallback(url) {
+function downloadFallback(url, filename) {
     const a = document.createElement('a');
     a.href = url;
-    a.download = `meeting-notes-${new Date().toISOString().slice(0, 10)}.doc`;
+    a.download = filename || `meeting-notes-${formatLocalDateISO()}.doc`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -4275,10 +4436,20 @@ function renderCommitteeDropdown() {
     setTimeout(() => searchInput.focus(), 60);
 }
 
+function prepareAndOpenCreateSessionModal() {
+    document.getElementById('new-session-date').value = formatLocalDateISO();
+    const lastRoom = sessions.length > 0 ? (sessions[sessions.length - 1].meetingRoom || '') : '';
+    const roomEl = document.getElementById('new-session-room');
+    const timeEl = document.getElementById('new-session-time');
+    if (roomEl) roomEl.value = lastRoom;
+    if (timeEl) timeEl.value = '';
+    openModal('create-session-modal');
+}
+
 async function selectCommittee(id, restoring = false) {
     if (currentPartId && hasUnsavedChanges) await saveCurrentPart();
     debouncedSaveSession.flush();
-    const unsavedDraft = !currentPartId ? ta.value.trim() : '';
+    const unsavedDraft = !currentPartId ? stripInterimPreview(ta.value).trim() : '';
 
     currentCommitteeId = id;
     currentSessionId = null;
@@ -4290,6 +4461,7 @@ async function selectCommittee(id, restoring = false) {
     const c = committees.find(x => x.id === id);
     document.getElementById('lbl-committee').textContent = c ? c.shortName : 'เลือกคณะกรรมาธิการ';
     document.getElementById('lbl-session').textContent = '— ครั้งที่ —';
+    document.getElementById('btn-session').title = '';
     document.getElementById('lbl-part').textContent = '— ตอนที่ —';
 
     await loadSessionsForCommittee(id);
@@ -4309,8 +4481,7 @@ async function selectCommittee(id, restoring = false) {
             renderParticipants();
             updateUnselectedGuard();
             if (!restoring) {
-                document.getElementById('new-session-date').value = new Date().toISOString().slice(0, 10);
-                openModal('create-session-modal');
+                prepareAndOpenCreateSessionModal();
             }
         }
     }
@@ -4351,14 +4522,35 @@ document.getElementById('btn-session').addEventListener('click', e => {
     closeAllDropdowns(); renderSessionDropdown(); positionDropdown(dd, e.currentTarget);
 });
 
+function formatSessionSubMeta(s) {
+    const rawDate = s.meetingDate?.seconds ? s.meetingDate.seconds * 1000 : s.meetingDate;
+    const dt = rawDate ? new Date(rawDate).toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit'}) : '';
+    const bits = [];
+    if (dt) bits.push(dt);
+    if (s.startTime) bits.push(`${s.startTime} น.`);
+    if (s.meetingRoom) bits.push(s.meetingRoom);
+    return bits.join(' · ');
+}
+
+function updateSessionHeaderPill(s) {
+    const lbl = document.getElementById('lbl-session');
+    const btn = document.getElementById('btn-session');
+    if (!s) {
+        lbl.textContent = '— ครั้งที่ —';
+        btn.title = '';
+        return;
+    }
+    lbl.textContent = `ครั้งที่ ${s.sessionNumber}`;
+    const sub = formatSessionSubMeta(s);
+    btn.title = sub ? `ครั้งที่ ${s.sessionNumber} (${sub})` : `ครั้งที่ ${s.sessionNumber}`;
+}
+
 function renderSessionDropdown() {
     const dd = document.getElementById('dd-session');
     dd.innerHTML = '';
     sessions.forEach(s => {
         const item = document.createElement('div');
         item.className = 'dd-item' + (s.id === currentSessionId ? ' active' : '');
-        const rawDate = s.meetingDate?.seconds ? s.meetingDate.seconds * 1000 : s.meetingDate;
-        const dt = rawDate ? new Date(rawDate).toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit'}) : '';
 
         const left = document.createElement('div');
         left.style.cssText = 'flex:1;min-width:0;';
@@ -4367,14 +4559,15 @@ function renderSessionDropdown() {
         titleDiv.textContent = `ครั้งที่ ${s.sessionNumber}`;
         const subDiv = document.createElement('div');
         subDiv.className = 'dd-sub';
-        subDiv.textContent = dt;
+        subDiv.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+        subDiv.textContent = formatSessionSubMeta(s);
         left.append(titleDiv, subDiv);
 
         const actions = document.createElement('div');
         actions.className = 'dd-actions';
 
         const editBtn = document.createElement('button');
-        editBtn.type = 'button'; editBtn.className = 'dd-edit-btn'; editBtn.textContent = 'แก้เลข';
+        editBtn.type = 'button'; editBtn.className = 'dd-edit-btn'; editBtn.textContent = 'แก้ไข';
         editBtn.addEventListener('click', ev => { ev.stopPropagation(); dd.classList.add('hidden'); editSessionNumber(s); });
 
         const delBtn = document.createElement('button');
@@ -4392,8 +4585,7 @@ function renderSessionDropdown() {
     add.textContent = '+ เริ่มการประชุมครั้งใหม่';
     add.addEventListener('click', () => {
         dd.classList.add('hidden');
-        document.getElementById('new-session-date').value = new Date().toISOString().slice(0, 10);
-        openModal('create-session-modal');
+        prepareAndOpenCreateSessionModal();
     });
     dd.appendChild(add);
 }
@@ -4408,7 +4600,6 @@ async function selectSession(id, restoring = false, carryDraft = '') {
     unsubPart = null;
 
     const s = sessions.find(x => x.id === id);
-    document.getElementById('lbl-session').textContent = s ? `ครั้งที่ ${s.sessionNumber}` : '— ครั้งที่ —';
     document.getElementById('lbl-part').textContent = '— ตอนที่ —';
 
     // Restore newer local shadow session state if network dropped before last session sync
@@ -4416,9 +4607,12 @@ async function selectSession(id, restoring = false, carryDraft = '') {
     const serverSessMs = getDocMillis(s?.updatedAt);
     const usePendingSess = Boolean(pendingSess && pendingSess.localUpdatedAt >= serverSessMs);
     const srcSess = usePendingSess ? pendingSess : s;
-    if (usePendingSess && s && pendingSess.partStepMode) {
-        s.partStepMode = pendingSess.partStepMode;
+    if (usePendingSess && s) {
+        if (pendingSess.partStepMode) s.partStepMode = pendingSess.partStepMode;
+        if (pendingSess.meetingRoom !== undefined) s.meetingRoom = pendingSess.meetingRoom;
+        if (pendingSess.startTime !== undefined) s.startTime = pendingSess.startTime;
     }
+    updateSessionHeaderPill(s);
 
     participants = JSON.parse(JSON.stringify(srcSess?.participants?.length ? srcSess.participants : DEFAULT_PARTICIPANTS));
     nextId = participants.reduce((m, p) => (p.id > m ? p.id : m), 0) + 1;
@@ -4525,7 +4719,7 @@ async function setCurrentSessionShiftMode(newMode) {
     debouncedSaveSession();
 }
 
-async function createNewSessionWithDate(meetingDate, carryDraft = '', partStepMode = 'odd') {
+async function createNewSessionWithDate(meetingDate, carryDraft = '', partStepMode = 'odd', meetingRoom = '', startTime = '') {
     const maxSessNum = sessions.reduce((m, x) => Math.max(m, Number(x.sessionNumber) || 0), 0);
     const sessionNumber = maxSessNum + 1;
     const c = committees.find(x => x.id === currentCommitteeId);
@@ -4558,6 +4752,8 @@ async function createNewSessionWithDate(meetingDate, carryDraft = '', partStepMo
             committeeId: currentCommitteeId,
             sessionNumber,
             meetingDate: meetingDate.toISOString(),
+            meetingRoom,
+            startTime,
             createdAt: Date.now(),
             updatedAt: Date.now(),
             partStepMode,
@@ -4577,11 +4773,13 @@ async function createNewSessionWithDate(meetingDate, carryDraft = '', partStepMo
     try {
         const ref = await addDoc(collection(db, getBasePath(userId), 'sessions'), {
             committeeId: currentCommitteeId, sessionNumber, meetingDate,
+            meetingRoom, startTime,
             createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
             partStepMode, participants: initParticipants, columnCount: 2, seatingLayout: initSeating
         });
         sessions.push({
             id: ref.id, committeeId: currentCommitteeId, sessionNumber, meetingDate,
+            meetingRoom, startTime,
             createdAt: new Date(), updatedAt: new Date(),
             partStepMode, participants: initParticipants, columnCount: 2, seatingLayout: initSeating
         });
@@ -4592,57 +4790,71 @@ async function createNewSessionWithDate(meetingDate, carryDraft = '', partStepMo
 
 document.getElementById('create-session-save').addEventListener('click', async () => {
     const dateVal = document.getElementById('new-session-date').value;
-    const meetingDate = dateVal ? new Date(dateVal) : new Date();
-    const unsavedDraft = !currentPartId ? ta.value.trim() : '';
+    const meetingDate = dateVal ? parseLocalDateInput(dateVal) : new Date();
+    const meetingRoom = (document.getElementById('new-session-room')?.value || '').trim();
+    const startTime = (document.getElementById('new-session-time')?.value || '').trim();
+    const unsavedDraft = !currentPartId ? stripInterimPreview(ta.value).trim() : '';
     closeModal('create-session-modal');
-    await createNewSessionWithDate(meetingDate, unsavedDraft, selectedNewSessionShift);
+    await createNewSessionWithDate(meetingDate, unsavedDraft, selectedNewSessionShift, meetingRoom, startTime);
 });
 
 async function editSessionNumber(s) {
     const numInput = document.getElementById('edit-session-number');
     const dateInput = document.getElementById('edit-session-date');
+    const timeInput = document.getElementById('edit-session-time');
+    const roomInput = document.getElementById('edit-session-room');
     const saveBtn = document.getElementById('edit-session-save');
     if (!numInput || !dateInput || !saveBtn) return;
 
     numInput.value = s.sessionNumber;
     const rawMs = getDocMillis(s.meetingDate);
     const dObj = rawMs ? new Date(rawMs) : new Date();
-    const yyyy = dObj.getFullYear();
-    const mm = String(dObj.getMonth() + 1).padStart(2, '0');
-    const dd = String(dObj.getDate()).padStart(2, '0');
-    dateInput.value = `${yyyy}-${mm}-${dd}`;
-
-    openModal('edit-session-modal');
-    setTimeout(() => { numInput.focus(); numInput.select(); }, 60);
+    dateInput.value = formatLocalDateISO(dObj);
+    if (timeInput) timeInput.value = s.startTime || '';
+    if (roomInput) roomInput.value = s.meetingRoom || '';
 
     return new Promise(resolve => {
+        let settled = false;
+        const inputs = [numInput, dateInput, timeInput, roomInput].filter(Boolean);
         const onKey = e => {
             if (e.key === 'Enter') { e.preventDefault(); saveBtn.click(); }
         };
-        numInput.addEventListener('keydown', onKey);
-        dateInput.addEventListener('keydown', onKey);
+        function cleanupOnly() {
+            if (settled) return;
+            settled = true;
+            _modalCloseHandlers.delete('edit-session-modal');
+            inputs.forEach(inp => inp.removeEventListener('keydown', onKey));
+            saveBtn.onclick = null;
+            document.getElementById('edit-session-modal')?.classList.add('hidden');
+        }
+        _modalCloseHandlers.set('edit-session-modal', () => {
+            cleanupOnly();
+            resolve();
+        });
+        inputs.forEach(inp => inp.addEventListener('keydown', onKey));
 
         saveBtn.onclick = async () => {
-            numInput.removeEventListener('keydown', onKey);
-            dateInput.removeEventListener('keydown', onKey);
-            saveBtn.onclick = null;
-            closeModal('edit-session-modal');
+            cleanupOnly();
 
             const num = parseInt(numInput.value, 10);
             if (isNaN(num) || num < 1) { resolve(); return; }
             const dateVal = dateInput.value;
-            const newMeetingDate = dateVal ? new Date(dateVal) : dObj;
+            const newMeetingDate = dateVal ? parseLocalDateInput(dateVal) : dObj;
+            const newStartTime = (timeInput?.value || '').trim();
+            const newMeetingRoom = (roomInput?.value || '').trim();
 
             if (isOffline) {
                 const isoDate = newMeetingDate.toISOString();
                 s.sessionNumber = num;
                 s.meetingDate = isoDate;
+                s.startTime = newStartTime;
+                s.meetingRoom = newMeetingRoom;
                 sessions.sort((a, b) => a.sessionNumber - b.sessionNumber);
                 const allS = readLocalCollection('sessions').map(x =>
-                    x.id === s.id ? {...x, sessionNumber: num, meetingDate: isoDate, updatedAt: Date.now()} : x
+                    x.id === s.id ? {...x, sessionNumber: num, meetingDate: isoDate, startTime: newStartTime, meetingRoom: newMeetingRoom, updatedAt: Date.now()} : x
                 );
                 writeLocalCollection('sessions', allS);
-                if (currentSessionId === s.id) document.getElementById('lbl-session').textContent = `ครั้งที่ ${num}`;
+                if (currentSessionId === s.id) updateSessionHeaderPill(s);
                 resolve();
                 return;
             }
@@ -4651,17 +4863,24 @@ async function editSessionNumber(s) {
                 await updateDoc(doc(db, getBasePath(userId), 'sessions', s.id), {
                     sessionNumber: num,
                     meetingDate: newMeetingDate,
+                    startTime: newStartTime,
+                    meetingRoom: newMeetingRoom,
                     updatedAt: serverTimestamp()
                 });
                 s.sessionNumber = num;
                 s.meetingDate = newMeetingDate;
+                s.startTime = newStartTime;
+                s.meetingRoom = newMeetingRoom;
                 sessions.sort((a, b) => a.sessionNumber - b.sessionNumber);
-                if (currentSessionId === s.id) document.getElementById('lbl-session').textContent = `ครั้งที่ ${num}`;
+                if (currentSessionId === s.id) updateSessionHeaderPill(s);
             } catch {
                 toast('แก้ไขไม่สำเร็จ', 'error');
             }
             resolve();
         };
+
+        openModal('edit-session-modal');
+        setTimeout(() => { numInput.focus(); numInput.select(); }, 60);
     });
 }
 
@@ -4991,7 +5210,7 @@ const debouncedSaveSession = Object.assign(
 async function saveCurrentPart() {
     if (!currentPartId) return;
     const targetPartId = currentPartId;
-    const content = ta.value;
+    const content = stripInterimPreview(ta.value);
 
     // Always persist local shadow first so zero characters can ever be lost
     writePendingPartShadow(targetPartId, content);
@@ -5023,14 +5242,15 @@ async function saveCurrentPart() {
         if (p) p.updatedAt = Date.now();
 
         // Only clear pending shadow if user hasn't typed newer text while network request was in flight
-        if (currentPartId !== targetPartId || ta.value === content) {
+        const latestClean = stripInterimPreview(ta.value);
+        if (currentPartId !== targetPartId || latestClean === content) {
             clearPendingPartShadow(targetPartId);
             if (currentPartId === targetPartId) {
                 hasUnsavedChanges = false;
                 setSaveState('saved');
             }
         } else {
-            writePendingPartShadow(targetPartId, ta.value);
+            writePendingPartShadow(targetPartId, latestClean);
             setSaveState('unsaved');
             debouncedSavePart();
         }
@@ -5097,7 +5317,7 @@ async function syncAllPendingToCloud() {
         for (const pid of partIds) {
             const shadow = readPendingPartShadow(pid);
             if (!shadow) { clearPendingPartShadow(pid); continue; }
-            const liveContent = (pid === currentPartId) ? ta.value : shadow.content;
+            const liveContent = stripInterimPreview((pid === currentPartId) ? ta.value : shadow.content);
             try {
                 const batch = writeBatch(db);
                 batch.update(doc(db, getBasePath(userId), 'parts', pid), {
@@ -5112,7 +5332,7 @@ async function syncAllPendingToCloud() {
                 await batch.commit();
                 const inMemPart = parts.find(x => x.id === pid);
                 if (inMemPart) { inMemPart.content = liveContent; inMemPart.updatedAt = Date.now(); }
-                if (pid !== currentPartId || ta.value === liveContent) {
+                if (pid !== currentPartId || stripInterimPreview(ta.value) === liveContent) {
                     clearPendingPartShadow(pid);
                     if (pid === currentPartId) hasUnsavedChanges = false;
                 } else {
@@ -5132,6 +5352,8 @@ async function syncAllPendingToCloud() {
                     columnCount: shadow.columnCount,
                     seatingLayout: shadow.seatingLayout,
                     partStepMode: shadow.partStepMode || 'odd',
+                    ...(shadow.meetingRoom !== undefined ? {meetingRoom: shadow.meetingRoom} : {}),
+                    ...(shadow.startTime !== undefined ? {startTime: shadow.startTime} : {}),
                     updatedAt: serverTimestamp()
                 });
                 clearPendingSessionShadow(sid);
@@ -5236,7 +5458,7 @@ document.getElementById('open-history-btn').addEventListener('click', async () =
         const searchInput = document.createElement('input');
         searchInput.type = 'text';
         searchInput.className = 'db-search';
-        searchInput.placeholder = 'ค้นหาชื่อคณะ, ครั้งที่ หรือ วันที่ประชุม (เช่น 18 เม.ย. / 18/4/69)...';
+        searchInput.placeholder = 'ค้นหาชื่อคณะ, ครั้งที่, ห้องประชุม หรือ วันที่ (เช่น CB 401 / 18 เม.ย.)...';
 
         const countEl = document.createElement('div');
         countEl.className = 'db-count';
@@ -5253,6 +5475,8 @@ document.getElementById('open-history-btn').addEventListener('click', async () =
                     s._commFull.toLowerCase().includes(term) ||
                     `ครั้งที่ ${s.sessionNumber}`.includes(term) ||
                     String(s.sessionNumber).includes(term) ||
+                    (s.meetingRoom || '').toLowerCase().includes(term) ||
+                    (s.startTime || '').toLowerCase().includes(term) ||
                     s._dateSearch.includes(term)
                 )
                 : allSessions;
@@ -5304,6 +5528,8 @@ document.getElementById('open-history-btn').addEventListener('click', async () =
                 metaEl.style.cssText = 'font-size:0.74rem;color:var(--text-secondary);font-family:"DM Mono",monospace;';
                 metaEl.textContent = [
                     `ประชุม ${meetStr}`,
+                    s.startTime ? `เวลา ${s.startTime} น.` : '',
+                    s.meetingRoom ? `ห้อง ${s.meetingRoom}` : '',
                     updStr ? `ล่าสุด ${updStr}` : '',
                     shiftText,
                     `${pCount} คน`
@@ -5812,7 +6038,7 @@ function openPermanentMembersEditor(committee) {
         const addInput = document.createElement('input');
         addInput.type = 'text'; addInput.className = 'form-input'; addInput.style.flex = '1'; addInput.placeholder = 'พิมพ์หรือเลือกชื่อคนประจำคณะ...';
         const acDiv = document.createElement('div');
-        acDiv.style.cssText = 'position:absolute;top:100%;left:0;right:80px;background:var(--bg-panel-solid);border:1px solid var(--border-color);border-radius:10px;max-height:150px;overflow-y:auto;z-index:900;display:none;margin-top:4px;box-shadow:0 8px 20px rgba(0,0,0,0.4);';
+        acDiv.style.cssText = 'position:absolute;top:100%;left:0;right:80px;background:var(--bg-overlay-solid);border:1px solid var(--border-color);border-radius:10px;max-height:150px;overflow-y:auto;z-index:900;display:none;margin-top:4px;box-shadow:0 8px 20px rgba(0,0,0,0.45);';
         const addBtn = document.createElement('button');
         addBtn.type = 'button'; addBtn.className = 'btn-primary'; addBtn.textContent = 'เพิ่ม';
 
@@ -5826,7 +6052,8 @@ function openPermanentMembersEditor(committee) {
                 const it = document.createElement('div');
                 it.className = 'ac-item';
                 it.textContent = n;
-                it.addEventListener('mousedown', e => { e.preventDefault(); addInput.value = n; acDiv.style.display = 'none'; });
+                it.addEventListener('mousedown', e => e.preventDefault());
+                it.addEventListener('click', () => { addInput.value = n; acDiv.style.display = 'none'; addInput.focus(); });
                 acDiv.appendChild(it);
             });
             acDiv.style.display = 'block';
@@ -5878,7 +6105,7 @@ function openPermanentMembersEditor(committee) {
     render();
 }
 
-// ── Keyboard Shortcuts (Fixed: native Ctrl+Z / Cmd+Z Undo/Redo preserved!) ──
+// ── Keyboard Shortcuts (Fixed: native Ctrl+Z / Cmd+Z Undo/Redo & Ctrl+T New Tab preserved!) ──
 document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey) {
         const k = e.key.toLowerCase();
@@ -5887,15 +6114,14 @@ document.addEventListener('keydown', e => {
             saveCurrentPart();
             saveCurrentSession();
             toast('บันทึกข้อมูลแล้ว', 'success');
-        } else if (k === 't') {
-            e.preventDefault();
-            document.getElementById('timestamp-btn')?.click();
         }
     }
     if (e.key === 'Escape') {
         const activeModal = document.querySelector('.modal-overlay:not(.hidden)');
         if (activeModal) {
-            activeModal.classList.add('hidden');
+            if (activeModal.id === 'perm-modal-overlay') activeModal.remove();
+            else if (activeModal.id) closeModal(activeModal.id);
+            else activeModal.classList.add('hidden');
             return;
         }
         if (isDragMode || isSeatDeleteMode) {
@@ -5934,7 +6160,7 @@ window.addEventListener('online', () => {
 window.addEventListener('offline', () => {
     updateOfflineBadge();
     if (!isOffline && (hasUnsavedChanges || getPendingIds('part').length || getPendingIds('sess').length)) {
-        if (currentPartId) writePendingPartShadow(currentPartId, ta.value);
+        if (currentPartId) writePendingPartShadow(currentPartId, stripInterimPreview(ta.value));
         setSaveState('local-queued');
     }
 });
@@ -5944,10 +6170,11 @@ updateOfflineBadge();
 function persistShadowNow() {
     if (!hasUnsavedChanges) return;
     debouncedWritePartShadow.flush();
+    const cleanVal = stripInterimPreview(ta.value);
     if (currentPartId) {
-        writePendingPartShadow(currentPartId, ta.value);
+        writePendingPartShadow(currentPartId, cleanVal);
     } else {
-        safeStorage.setItem('mn_unsaved_draft', ta.value);
+        safeStorage.setItem('mn_unsaved_draft', cleanVal);
     }
     if (currentSessionId) {
         writePendingSessionShadow(currentSessionId);
