@@ -78,14 +78,43 @@
             --panel-shadow: 0 12px 36px rgba(4, 7, 15, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
+        .theme-aqua {
+            --bg-gradient-start: #E6F6F7;
+            --bg-gradient-end: #D4EEF0;
+            --bg-ambient:
+                radial-gradient(ellipse 68% 55% at 14% 8%, rgba(133, 206, 209, 0.56) 0%, rgba(133, 206, 209, 0) 70%),
+                radial-gradient(ellipse 60% 52% at 88% 12%, rgba(173, 229, 232, 0.5) 0%, rgba(173, 229, 232, 0) 68%),
+                radial-gradient(ellipse 65% 58% at 78% 92%, rgba(133, 206, 209, 0.44) 0%, rgba(133, 206, 209, 0) 72%),
+                linear-gradient(160deg, #ECF9F9 0%, #D5EFF1 55%, #C7E8EB 100%);
+            --bg-panel: rgba(249, 254, 254, 0.86);
+            --bg-glass-elevated: rgba(248, 253, 254, 0.96);
+            --bg-panel-solid: rgba(251, 255, 255, 0.96);
+            --bg-overlay-solid: #F5FCFC;
+            --bg-subtle: rgba(133, 206, 209, 0.22);
+            --text-primary: #0E2F34;
+            --text-secondary: #3A676D;
+            --border-color: rgba(65, 146, 152, 0.3);
+            --accent-color: #24848B;
+            --accent-bg: rgba(133, 206, 209, 0.36);
+            --accent-border: #3AA3AA;
+            --focus-ring: rgba(133, 206, 209, 0.48);
+            --btn-base-bg: #1E6E75;
+            --btn-base-hover: #16575D;
+            --btn-text: #F7FDFD;
+            --card-shadow: 0 2px 10px rgba(24, 96, 102, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            --panel-shadow: 0 8px 28px rgba(24, 96, 102, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
         *, *::before, *::after { box-sizing: border-box; }
         html, body {
+            position: fixed;
+            inset: 0;
             margin: 0;
             padding: 0;
             width: 100%;
             height: 100%;
             overflow: hidden;
-            touch-action: manipulation;
+            touch-action: none;
             overscroll-behavior: none;
         }
         body {
@@ -99,9 +128,9 @@
             line-height: 1.5;
         }
 
-        button { font-family: inherit; }
+        button { font-family: inherit; touch-action: manipulation; }
 
-        textarea, select, input[type="text"], input[type="date"], input[type="time"], input[type="number"] {
+        textarea, select, input[type="text"], input[type="date"], input[type="time"], input[type="number"], input[type="email"], input[type="password"] {
             font-family: inherit;
             font-size: 16px !important; /* Force 16px on iOS to stop auto-zoom */
             background-color: var(--bg-panel-solid);
@@ -264,6 +293,73 @@
             color: var(--text-secondary);
             border: 1px solid var(--border-color);
         }
+        #header-collapse-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            font-size: 0.78rem;
+            line-height: 1;
+            transition: background 0.12s, color 0.12s, border-color 0.12s;
+        }
+        #header-collapse-btn:hover {
+            background: var(--bg-subtle);
+            border-color: var(--accent-color);
+            color: var(--text-primary);
+        }
+        #collapsed-header-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+            padding: 0.18rem 0.65rem;
+            min-height: 26px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel-solid);
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #collapsed-header-bar:hover {
+            border-color: var(--accent-color);
+            color: var(--text-primary);
+        }
+        #collapsed-hdr-summary {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            min-width: 0;
+            flex: 1;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .collapsed-hdr-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-shrink: 0;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.66rem;
+        }
+        #collapsed-mic-dot {
+            display: none;
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+        #collapsed-mic-dot.active { display: inline; }
+        #app-container.header-collapsed #app-header { display: none; }
+        #app-container.header-collapsed #collapsed-header-bar { display: flex; }
 
         /* ── Participant Cards ── */
         .participant-box {
@@ -342,6 +438,9 @@
             flex-direction: column;
             gap: 0.4rem;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
             flex-basis: 34%;
             min-width: 230px;
         }
@@ -460,6 +559,9 @@
             gap: 0.45rem;
             grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
             overflow-y: auto;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
             align-content: start;
             flex: 1;
             min-height: 0;
@@ -521,7 +623,27 @@
             background: var(--accent-bg);
         }
         #quick-layout-btn { min-width: 124px; }
-        #auto-voice-btn { min-width: 156px; }
+        #auto-voice-btn { min-width: 148px; }
+        .mic-source-badge {
+            display: none;
+            align-items: center;
+            gap: 0.25rem;
+            height: 30px;
+            max-width: 175px;
+            padding: 0 0.6rem;
+            border-radius: 999px;
+            border: 1px solid var(--accent-border);
+            background: var(--accent-bg);
+            color: var(--text-primary);
+            font-size: 0.72rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .mic-source-badge.visible { display: inline-flex; }
 
         /* Dictation Button styles */
         #auto-voice-btn.listening {
@@ -564,7 +686,7 @@
         #transcript-textarea {
             flex: 1;
             width: 100%;
-            min-height: 80px;
+            min-height: 52px;
             padding: 0.95rem 1.05rem 2.5rem;
             resize: none;
             font-family: 'Sarabun', sans-serif;
@@ -580,6 +702,7 @@
             box-shadow: none !important;
             overflow-y: auto;
             overscroll-behavior: contain;
+            touch-action: pan-y;
             -webkit-overflow-scrolling: touch;
         }
 
@@ -635,14 +758,15 @@
         #app-container.meeting-mode #horizontal-resizer { display: block; }
         #app-container.seating-mode #seating-resizer { display: block; }
 
-        /* Resizer handle visual pill for tablet vertical splitting */
-        #horizontal-resizer::after {
+        /* Resizer handle visual pill for tablet/mobile vertical splitting */
+        #horizontal-resizer::after,
+        #seating-resizer::after {
             content: '';
             display: block;
             width: 42px;
             height: 4px;
             background: var(--text-secondary);
-            opacity: 0.35;
+            opacity: 0.38;
             border-radius: 2px;
             margin: 0 auto;
         }
@@ -666,6 +790,8 @@
             flex-shrink: 0;
             max-height: 48%;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
         }
         #app-container.seating-mode #main-container { flex: 1; min-height: 0; }
         #app-container.seating-mode #left-panel { display: none; }
@@ -681,8 +807,29 @@
             border-radius: 16px;
             overflow: hidden;
             flex-shrink: 0;
-            touch-action: pan-y;
+            overscroll-behavior: contain;
+            touch-action: pan-x pan-y;
         }
+        #seating-panel.controls-collapsed .seating-controls {
+            display: none;
+        }
+        .seating-collapse-bar {
+            display: none;
+            align-items: center;
+            justify-content: flex-end;
+            margin-bottom: 0.25rem;
+        }
+        .seating-collapse-btn {
+            padding: 2px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel-solid);
+            color: var(--text-secondary);
+            font-size: 0.68rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .seating-collapse-btn:hover { color: var(--text-primary); border-color: var(--accent-color); }
         .seating-controls {
             display: flex;
             align-items: center;
@@ -886,6 +1033,9 @@
             display: flex;
             flex-direction: column;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
             box-shadow: 4px 0 40px rgba(0, 0, 0, 0.45);
         }
         #hamburger-menu.open { transform: translateX(0); }
@@ -942,6 +1092,42 @@
             transition: transform 0.2s;
         }
         .menu-toggle.on::after { transform: translateX(18px); }
+        .theme-pills {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.35rem;
+            margin: 0.25rem 0 0.55rem;
+        }
+        .theme-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.32rem;
+            padding: 0.44rem 0.35rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+            white-space: nowrap;
+        }
+        .theme-pill-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+        .theme-pill-btn.active {
+            border-color: var(--accent-border);
+            background: var(--accent-bg);
+            color: var(--text-primary);
+            box-shadow: inset 0 0 0 1px var(--accent-border);
+        }
+        .theme-swatch {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid rgba(128, 128, 128, 0.45);
+            flex-shrink: 0;
+        }
         .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
         .menu-btn {
             padding: 0.52rem 0.5rem;
@@ -1000,6 +1186,9 @@
             max-width: min(340px, 92vw);
             max-height: 65vh;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
             padding: 0.45rem;
         }
         .dd-panel.hidden { display: none; }
@@ -1176,7 +1365,7 @@
             cursor: pointer;
             line-height: 1;
         }
-        .modal-body { padding: 1.1rem 1.3rem; overflow-y: auto; flex: 1; }
+        .modal-body { padding: 1.1rem 1.3rem; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; flex: 1; }
         .modal-footer {
             padding: 0.85rem 1.3rem;
             border-top: 1px solid var(--border-color);
@@ -1355,8 +1544,11 @@
                 -webkit-backdrop-filter: blur(10px) saturate(125%);
             }
         }
-        /* iOS / Touch devices: skip expensive live GPU blur to prevent typing lag & Safari textarea blanking */
+        /* iOS / Touch devices: reduce GPU cost (flat background, no live blur, light shadows) */
         @supports (-webkit-touch-callout: none) {
+            body {
+                background-image: none !important;
+            }
             #participants-card,
             #textarea-card,
             #seating-panel,
@@ -1366,11 +1558,26 @@
             .login-btn.guest {
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
+                box-shadow: none !important;
+            }
+            .participant-box {
+                box-shadow: none !important;
             }
             #participants-card,
             #textarea-card,
             #seating-panel {
                 background: var(--bg-glass-elevated);
+            }
+        }
+        @media (hover: none) and (pointer: coarse) {
+            body {
+                background-image: none !important;
+            }
+            #participants-card,
+            #textarea-card,
+            #seating-panel,
+            .participant-box {
+                box-shadow: none !important;
             }
         }
 
@@ -1387,9 +1594,68 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 1.5rem;
+            gap: 1.15rem;
             z-index: 9998;
             padding: 1.5rem;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
+        }
+        .login-email-box {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 0.85rem;
+            border-radius: 14px;
+            background: rgba(24, 29, 44, 0.88);
+            border: 1px solid rgba(154, 168, 210, 0.22);
+        }
+        .login-email-box.hidden { display: none; }
+        .login-email-box input {
+            width: 100%;
+            padding: 0.52rem 0.72rem;
+            border-radius: 9px;
+            border: 1px solid rgba(154, 168, 210, 0.26);
+            background: rgba(14, 18, 28, 0.92);
+            color: #EEF2FA;
+        }
+        .login-email-box input::placeholder { color: #7C87A4; }
+        .login-email-submit {
+            width: 100%;
+            padding: 0.58rem 0.8rem;
+            border-radius: 10px;
+            border: none;
+            background: #85CED1;
+            color: #0D272B;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .login-email-submit:hover { opacity: 0.92; }
+        .login-email-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.1rem;
+        }
+        .login-text-link {
+            background: none;
+            border: none;
+            color: #9CB4E8;
+            font-size: 0.74rem;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: underline;
+        }
+        .login-hint-note {
+            color: #94A0BC;
+            font-size: 0.73rem;
+            line-height: 1.45;
+            text-align: center;
+            margin: 0;
+            max-width: 290px;
         }
         #login-screen h1 {
             margin: 0;
@@ -1464,37 +1730,66 @@
 
         /* ── Mobile & Tablet Portrait Responsive ── */
         @media (max-width: 1024px) {
+            .seating-collapse-bar { display: flex; }
             #main-container { flex-direction: column; overflow: hidden; }
             #left-panel {
-                flex: 0 1 36%;
+                flex: 0 1 38%;
                 min-width: unset;
                 min-height: 84px;
-                max-height: 55%;
+                max-height: 58%;
                 overflow-y: auto;
+                overscroll-behavior: contain;
+                touch-action: pan-y;
                 -webkit-overflow-scrolling: touch;
             }
             #right-panel {
                 flex: 1 1 55%;
-                min-height: 130px;
+                min-height: 110px;
             }
             #resizer { display: none; }
             #app-container:not(.seating-mode) #horizontal-resizer { display: block; }
 
-            /* Keep textarea generous & visible when virtual keyboard opens on iPhone/iPad portrait */
+            /* When virtual keyboard opens on iPhone/tablet portrait:
+               keep participants/seating generous on top, shrink editor to ~2 lines,
+               auto-hide seating settings bar, and keep resizers draggable (no !important lock) */
+            body.keyboard-open #app-container {
+                gap: 0.2rem;
+            }
             body.keyboard-open #app-header {
-                padding: 0.1rem 0.2rem;
-                gap: 0.22rem;
-                row-gap: 0.18rem;
+                padding: 0.08rem 0.2rem;
+                gap: 0.2rem;
+                row-gap: 0.16rem;
+            }
+            body.keyboard-open #hamburger-btn {
+                width: 30px;
+                height: 30px;
+            }
+            body.keyboard-open .hdr-dropdown-btn {
+                padding: 0.22rem 0.48rem;
+                font-size: 0.72rem;
+            }
+            body.keyboard-open .quick-btn {
+                height: 28px;
+                font-size: 0.68rem;
+                padding: 0 0.45rem;
+            }
+            body.keyboard-open #save-status {
+                height: 28px;
+                font-size: 0.62rem;
+                min-width: 60px;
+            }
+            body.keyboard-open #header-collapse-btn {
+                width: 28px;
+                height: 28px;
             }
             body.keyboard-open #left-panel {
-                flex-basis: 30% !important;
-                height: auto !important;
-                min-height: 78px !important;
-                max-height: 34% !important;
+                flex: 1 1 auto;
+                min-height: 82px;
+                max-height: none;
             }
             body.keyboard-open #participants-card {
-                padding: 0.35rem 0.5rem;
-                gap: 0.25rem;
+                padding: 0.3rem 0.45rem;
+                gap: 0.2rem;
             }
             body.keyboard-open #participants-header .search-box-wrap {
                 display: none;
@@ -1503,19 +1798,38 @@
                 min-height: 36px;
                 padding: 0.25rem 0.4rem;
             }
-            body.keyboard-open #horizontal-resizer {
-                height: 10px;
-                min-height: 10px;
-                padding: 3px 0;
+            body.keyboard-open #horizontal-resizer,
+            body.keyboard-open #seating-resizer {
+                height: 12px;
+                min-height: 12px;
+                padding: 4px 0;
             }
             body.keyboard-open #right-panel {
-                min-height: 120px !important;
+                flex: 0 0 74px;
+                min-height: 52px;
             }
             body.keyboard-open #app-container.seating-mode #seating-panel {
-                max-height: 34% !important;
-                height: auto !important;
-                flex-basis: auto !important;
-                padding: 0.35rem 0.5rem;
+                flex: 1 1 auto;
+                max-height: none;
+                min-height: 92px;
+                padding: 0.32rem 0.45rem;
+            }
+            body.keyboard-open #app-container.seating-mode .seating-controls,
+            body.keyboard-open #app-container.seating-mode .seating-collapse-bar {
+                display: none;
+            }
+            body.keyboard-open #app-container.seating-mode #main-container {
+                flex: 0 0 74px;
+                min-height: 52px;
+            }
+            body.keyboard-open #app-container.seating-mode #right-panel {
+                flex: 1 1 auto;
+                min-height: 52px;
+            }
+            body.keyboard-open #transcript-textarea {
+                padding: 0.4rem 0.7rem 0.55rem;
+                line-height: 1.45;
+                min-height: 48px;
             }
         }
 
@@ -1555,14 +1869,26 @@
 <div id="login-screen">
     <h1>Meeting Notes</h1>
     <p class="login-sub">ระบบบันทึกการประชุมคณะกรรมาธิการ</p>
-    <div style="display:flex;flex-direction:column;gap:0.75rem;align-items:center;">
+    <div style="display:flex;flex-direction:column;gap:0.65rem;align-items:center;">
         <button id="login-btn" class="login-btn google" type="button">
             <!-- Monochrome Minimal SVG Icon instead of bright Google logo -->
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:0.35rem;"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"/><path d="M12 8V16"/><path d="M8 12H16"/></svg>
             Sign in with Google
         </button>
+        <button id="login-email-toggle-btn" class="login-btn guest" type="button" style="font-size:0.84rem;padding:0.65rem 1.2rem;">🔑 เข้าสู่ระบบด้วยอีเมล / รหัสผ่าน</button>
+        <div id="login-email-box" class="login-email-box hidden">
+            <input type="email" id="login-email-input" placeholder="อีเมล (เช่น Gmail ของคุณ)" autocomplete="email">
+            <input type="password" id="login-password-input" placeholder="รหัสผ่าน" autocomplete="current-password">
+            <button id="login-email-submit-btn" class="login-email-submit" type="button">เข้าสู่ระบบด้วยอีเมล</button>
+            <div class="login-email-links">
+                <button id="login-reset-pw-btn" class="login-text-link" type="button">ลืมรหัสผ่าน?</button>
+                <button id="login-register-toggle-btn" class="login-text-link" type="button">สร้างบัญชีใหม่</button>
+            </div>
+            <p id="login-email-hint" class="login-hint-note">ใช้ได้บนแอปหน้าจอโฮม iPhone (หากเคยใช้ Google Login ให้ตั้งรหัสผ่านในเมนู ☰ บน Safari/คอม ก่อนเพื่อใช้ข้อมูลเดิม)</p>
+        </div>
         <button id="login-guest-btn" class="login-btn guest" type="button">เข้าใช้งานแบบ Guest / ออฟไลน์</button>
     </div>
+    <p id="login-status" style="color:#85CED1;font-size:0.82rem;display:none;max-width:320px;text-align:center;margin:0;"></p>
     <p id="login-error" style="color:#f87171;font-size:0.82rem;display:none;max-width:320px;text-align:center;margin:0;"></p>
 </div>
 
@@ -1604,12 +1930,22 @@
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V6a3 3 0 016 0v6.75a3 3 0 01-3 3z"/></svg>
                 <span id="auto-voice-lbl">ไมค์อัตโนมัติ: ปิด</span>
             </button>
+            <button id="mic-source-badge" class="mic-source-badge" type="button" title="ช่องทางไมค์ที่ระบบกำลังใช้ (แตะเพื่อตรวจสอบใหม่)"></button>
             <div id="save-status" title="คลิกเพื่อบันทึกทันที (Ctrl+S)">
                 <svg id="save-spinner" style="display:none;animation:spin 1s linear infinite;" width="10" height="10" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity="0.25"/><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" opacity="0.75"/></svg>
                 <span id="save-text">READY</span>
             </div>
+            <button id="header-collapse-btn" type="button" title="ยุบแถบเมนูด้านบนเพื่อเพิ่มพื้นที่หน้าจอ" aria-label="ยุบแถบเมนูด้านบน">▴</button>
         </div>
     </header>
+    <div id="collapsed-header-bar" role="button" tabindex="0" title="แตะเพื่อขยายแถบเมนูด้านบน">
+        <span id="collapsed-hdr-summary">เลือกคณะกรรมาธิการ</span>
+        <span class="collapsed-hdr-right">
+            <span id="collapsed-mic-dot">🎙️ กำลังฟัง</span>
+            <span id="collapsed-save-text">READY</span>
+            <span style="font-weight:700;color:var(--accent-color);">▾ เมนู</span>
+        </span>
+    </div>
 
     <!-- Seating Panel -->
     <div id="seating-panel"></div>
@@ -1660,7 +1996,7 @@
                     <button id="banner-select-committee-btn" type="button">เลือกคณะ ▾</button>
                 </div>
 
-                <textarea id="transcript-textarea" placeholder="คลิกเลือกชื่อผู้พูดทางซ้าย หรือเริ่มพิมพ์บันทึกการประชุม..." spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" data-gramm="false"></textarea>
+                <textarea id="transcript-textarea" name="transcript_body" aria-label="บันทึกการประชุม" placeholder="แตะเลือกผู้พูดด้านบน หรือพิมพ์บันทึกการประชุมที่นี่..." spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" inputmode="text" data-gramm="false"></textarea>
             </div>
         </div>
     </main>
@@ -1678,13 +2014,24 @@
             </div>
             <button id="signout-btn-menu" type="button">SIGN OUT</button>
         </div>
+        <button id="link-password-btn" class="menu-manage-btn" type="button" style="display:none;margin-top:0.55rem;margin-bottom:0;font-size:0.78rem;padding:0.42rem 0.65rem;">🔑 ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม (iPhone)</button>
     </div>
 
     <div class="menu-section">
         <div class="menu-label">การแสดงผล (Display)</div>
-        <div class="menu-row">
-            <span>โหมดมืด (Dark Mode)</span>
-            <button class="menu-toggle on" id="theme-toggle-menu" type="button" aria-label="สลับโหมดมืด"></button>
+        <div class="menu-row" style="padding-bottom:0.15rem;">
+            <span>ธีมสี (Theme)</span>
+        </div>
+        <div class="theme-pills" id="theme-pills">
+            <button type="button" class="theme-pill-btn" data-theme="dark">
+                <span class="theme-swatch" style="background:#141824;"></span>มืด
+            </button>
+            <button type="button" class="theme-pill-btn" data-theme="light">
+                <span class="theme-swatch" style="background:#F2F5FB;"></span>สว่าง
+            </button>
+            <button type="button" class="theme-pill-btn" data-theme="aqua" title="Pantone 14-4812 TCX Aqua Splash">
+                <span class="theme-swatch" style="background:#85CED1;"></span>Aqua
+            </button>
         </div>
         <div class="menu-row">
             <span>รูปแบบหน้าจอ</span>
@@ -1878,21 +2225,31 @@
     <div class="modal-box">
         <div class="modal-header"><h3>เริ่มการประชุมครั้งใหม่</h3><button class="modal-close" type="button" data-close="create-session-modal">&times;</button></div>
         <div class="modal-body">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;" class="form-group">
+            <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:0.65rem;" class="form-group">
+                <div>
+                    <label class="form-label" for="new-session-number">ครั้งที่ประชุม</label>
+                    <input type="number" id="new-session-number" class="form-input" min="1" step="1" placeholder="1">
+                </div>
                 <div>
                     <label class="form-label" for="new-session-date">วันที่ประชุม</label>
                     <input type="date" id="new-session-date" class="form-input">
                 </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;" class="form-group">
                 <div>
                     <label class="form-label" for="new-session-time">เวลาเริ่มประชุม</label>
                     <input type="time" id="new-session-time" class="form-input">
+                </div>
+                <div>
+                    <label class="form-label" for="new-session-end-time">เวลาเลิกประชุม (ไม่บังคับ)</label>
+                    <input type="time" id="new-session-end-time" class="form-input">
                 </div>
             </div>
             <div class="form-group">
                 <label class="form-label" for="new-session-room">ห้องประชุม</label>
                 <input type="text" id="new-session-room" class="form-input" placeholder="เช่น ห้องประชุมกรรมาธิการ CB 401" autocomplete="off">
             </div>
-            <div class="form-group" style="margin-bottom:0;">
+            <div class="form-group">
                 <label class="form-label">ผลัดจดบันทึก (การรันเลขตอน)</label>
                 <div class="shift-selector" id="new-session-shift-selector">
                     <button type="button" class="shift-opt active" data-shift="odd">
@@ -1909,6 +2266,10 @@
                     </button>
                 </div>
             </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="new-session-start-part">เริ่มที่ตอนที่</label>
+                <input type="number" id="new-session-start-part" class="form-input" min="1" step="1" value="1" placeholder="1">
+            </div>
         </div>
         <div class="modal-footer">
             <button class="btn-secondary" type="button" data-close="create-session-modal">ยกเลิก</button>
@@ -1917,12 +2278,12 @@
     </div>
 </div>
 
-<!-- Edit Session Modal (ครั้งที่ + วันที่ + เวลาเริ่ม + ห้องประชุม) -->
+<!-- Edit Session Modal (ครั้งที่ + วันที่ + เวลาเริ่ม/เลิก + ห้องประชุม) -->
 <div id="edit-session-modal" class="modal-overlay hidden" style="z-index:750;">
     <div class="modal-box" style="max-width:440px;">
         <div class="modal-header"><h3>แก้ไขข้อมูลการประชุม</h3><button class="modal-close" type="button" data-close="edit-session-modal">&times;</button></div>
         <div class="modal-body">
-            <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:0.65rem;" class="form-group">
+            <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:0.65rem;" class="form-group">
                 <div>
                     <label class="form-label" for="edit-session-number">ครั้งที่ประชุม</label>
                     <input type="number" id="edit-session-number" class="form-input" min="1" step="1">
@@ -1932,15 +2293,19 @@
                     <input type="date" id="edit-session-date" class="form-input">
                 </div>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:0.65rem;margin-bottom:0;" class="form-group">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;" class="form-group">
                 <div>
                     <label class="form-label" for="edit-session-time">เวลาเริ่มประชุม</label>
                     <input type="time" id="edit-session-time" class="form-input">
                 </div>
                 <div>
-                    <label class="form-label" for="edit-session-room">ห้องประชุม</label>
-                    <input type="text" id="edit-session-room" class="form-input" placeholder="เช่น CB 401" autocomplete="off">
+                    <label class="form-label" for="edit-session-end-time">เวลาเลิกประชุม</label>
+                    <input type="time" id="edit-session-end-time" class="form-input">
                 </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="edit-session-room">ห้องประชุม</label>
+                <input type="text" id="edit-session-room" class="form-input" placeholder="เช่น CB 401" autocomplete="off">
             </div>
         </div>
         <div class="modal-footer">
@@ -2005,6 +2370,35 @@
     </div>
 </div>
 
+<!-- Link Password Modal (for iOS Home Screen PWA login with same UID/data) -->
+<div id="link-password-modal" class="modal-overlay hidden" style="z-index:760;">
+    <div class="modal-box" style="max-width:420px;">
+        <div class="modal-header"><h3>ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม</h3><button class="modal-close" type="button" data-close="link-password-modal">&times;</button></div>
+        <div class="modal-body">
+            <p style="margin:0 0 0.75rem;font-size:0.82rem;color:var(--text-secondary);line-height:1.5;">
+                ผูกรหัสผ่านเข้ากับบัญชี Google เดิม เพื่อให้ล็อกอินบนแอปหน้าจอโฮม iPhone ได้โดยใช้ข้อมูลเดิมทั้งหมด
+            </p>
+            <div class="form-group">
+                <label class="form-label" for="link-pw-email">อีเมลบัญชีของคุณ</label>
+                <input type="email" id="link-pw-email" class="form-input" readonly style="opacity:0.78;">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="link-pw-input">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
+                <input type="password" id="link-pw-input" class="form-input" placeholder="ตั้งรหัสผ่านใหม่" autocomplete="new-password">
+            </div>
+            <div class="form-group" style="margin-bottom:0.5rem;">
+                <label class="form-label" for="link-pw-confirm">ยืนยันรหัสผ่านอีกครั้ง</label>
+                <input type="password" id="link-pw-confirm" class="form-input" placeholder="พิมพ์รหัสผ่านอีกครั้ง" autocomplete="new-password">
+            </div>
+            <div id="link-pw-msg" style="font-size:0.8rem;display:none;margin-top:0.45rem;line-height:1.45;"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" type="button" data-close="link-password-modal">ปิด</button>
+            <button class="btn-primary" type="button" id="link-pw-save">บันทึกรหัสผ่าน</button>
+        </div>
+    </div>
+</div>
+
 <!-- Edit Committee Modal -->
 <div id="edit-committee-modal" class="modal-overlay hidden" style="z-index:700;">
     <div class="modal-box">
@@ -2031,6 +2425,7 @@ requestAnimationFrame(function () {
 // Firebase SDK bindings (populated by optional <script type="module"> bridge below when configured)
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
     getRedirectResult, signOut, onAuthStateChanged, signInAnonymously, signInWithCustomToken,
+    signInWithEmailAndPassword, createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential, sendPasswordResetEmail,
     getFirestore, doc, setDoc, onSnapshot, collection, getDocs, deleteDoc, addDoc,
     updateDoc, serverTimestamp, query, orderBy, writeBatch, where, limit;
 let provider = null;
@@ -2190,6 +2585,11 @@ window.__mnAttachFirebase = function (sdk) {
         onAuthStateChanged = sdk.onAuthStateChanged;
         signInAnonymously = sdk.signInAnonymously;
         signInWithCustomToken = sdk.signInWithCustomToken;
+        signInWithEmailAndPassword = sdk.signInWithEmailAndPassword;
+        createUserWithEmailAndPassword = sdk.createUserWithEmailAndPassword;
+        EmailAuthProvider = sdk.EmailAuthProvider;
+        linkWithCredential = sdk.linkWithCredential;
+        sendPasswordResetEmail = sdk.sendPasswordResetEmail;
 
         getFirestore = sdk.getFirestore;
         doc = sdk.doc;
@@ -2416,6 +2816,7 @@ function writePendingSessionShadow(sessionId) {
         partStepMode: curS?.partStepMode || 'odd',
         meetingRoom: curS?.meetingRoom || '',
         startTime: curS?.startTime || '',
+        endTime: curS?.endTime || '',
         localUpdatedAt: Date.now()
     };
     safeStorage.setItem(`mn_pending_sess_${userId}_${sessionId}`, JSON.stringify(payload));
@@ -2478,6 +2879,11 @@ function setSaveState(state) {
         txt.textContent = 'READY';
     } else {
         txt.textContent = 'SAVED';
+    }
+    const cSave = document.getElementById('collapsed-save-text');
+    if (cSave) {
+        cSave.textContent = txt.textContent;
+        cSave.style.color = (state === 'unsaved' || state === 'local-queued' || state === 'draft') ? '#f59e0b' : '';
     }
 }
 
@@ -2547,15 +2953,66 @@ function closeMenu() {
     menuOverlay.classList.remove('open');
 }
 
-// ── Theme Toggle ──
-const themeToggle = document.getElementById('theme-toggle-menu');
-function applyTheme(dark) {
-    document.body.classList.toggle('dark', dark);
-    themeToggle.classList.toggle('on', dark);
-    safeStorage.setItem('theme', dark ? 'dark' : 'light');
+// ── Collapsible Top Header Bar (reclaims vertical space on iPhone / small screens) ──
+function syncCollapsedHeaderSummary() {
+    const sumEl = document.getElementById('collapsed-hdr-summary');
+    if (!sumEl) return;
+    const c = (document.getElementById('lbl-committee')?.textContent || '').trim();
+    const s = (document.getElementById('lbl-session')?.textContent || '').trim();
+    const p = (document.getElementById('lbl-part')?.textContent || '').trim();
+    const bits = [];
+    if (c) bits.push(c);
+    if (s && !s.startsWith('—')) bits.push(s);
+    if (p && !p.startsWith('—')) bits.push(p);
+    sumEl.textContent = bits.join(' · ') || 'แสดงแถบเมนูด้านบน';
 }
-themeToggle.addEventListener('click', () => applyTheme(!document.body.classList.contains('dark')));
-applyTheme(safeStorage.getItem('theme') !== 'light');
+
+function setHeaderCollapsed(collapsed) {
+    const container = document.getElementById('app-container');
+    if (!container) return;
+    container.classList.toggle('header-collapsed', Boolean(collapsed));
+    safeStorage.setItem('headerCollapsed', collapsed ? '1' : '0');
+    if (collapsed) {
+        closeAllDropdowns();
+        syncCollapsedHeaderSummary();
+    }
+}
+
+document.getElementById('header-collapse-btn')?.addEventListener('click', () => setHeaderCollapsed(true));
+document.getElementById('collapsed-header-bar')?.addEventListener('click', () => setHeaderCollapsed(false));
+document.getElementById('collapsed-header-bar')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setHeaderCollapsed(false); }
+});
+
+['lbl-committee', 'lbl-session', 'lbl-part'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(syncCollapsedHeaderSummary).observe(el, { childList: true, characterData: true, subtree: true });
+    }
+});
+if (safeStorage.getItem('headerCollapsed') === '1') {
+    setHeaderCollapsed(true);
+}
+syncCollapsedHeaderSummary();
+
+// ── Theme Selector (Dark / Light / Pantone 14-4812 TCX Aqua Splash) ──
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const THEME_META_COLORS = { dark: '#0F1219', light: '#F2F5FB', aqua: '#85CED1' };
+function applyTheme(mode) {
+    const valid = (mode === 'light' || mode === 'aqua' || mode === 'dark') ? mode : 'dark';
+    document.body.classList.toggle('dark', valid === 'dark');
+    document.body.classList.toggle('theme-aqua', valid === 'aqua');
+    document.querySelectorAll('#theme-pills .theme-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === valid);
+    });
+    if (themeMeta) themeMeta.setAttribute('content', THEME_META_COLORS[valid] || '#0F1219');
+    safeStorage.setItem('theme', valid);
+}
+document.getElementById('theme-pills')?.addEventListener('click', e => {
+    const btn = e.target.closest('.theme-pill-btn');
+    if (btn && btn.dataset.theme) applyTheme(btn.dataset.theme);
+});
+applyTheme(safeStorage.getItem('theme') || 'dark');
 
 // ── Layout Mode Toggle (NORMAL / SEATING - No Focus!) ──
 const appContainer = document.getElementById('app-container');
@@ -2690,25 +3147,103 @@ function setupResizer(el, onMove, axis) {
 }
 
 const mainContainer = document.getElementById('main-container');
+const rightPanel = document.getElementById('right-panel');
+let _savedPreKbSplits = null;
+function enterKeyboardSplitMode() {
+    _savedPreKbSplits = {
+        left: leftPanel ? leftPanel.getAttribute('style') : null,
+        right: rightPanel ? rightPanel.getAttribute('style') : null,
+        seating: seatingPanel ? seatingPanel.getAttribute('style') : null,
+        main: mainContainer ? mainContainer.getAttribute('style') : null
+    };
+    [leftPanel, rightPanel, seatingPanel, mainContainer].forEach(el => {
+        if (!el) return;
+        el.style.height = '';
+        el.style.flexBasis = '';
+        el.style.flexGrow = '';
+        el.style.flexShrink = '';
+        el.style.flex = '';
+        el.style.maxHeight = '';
+        delete el.dataset.kbSplit;
+    });
+}
+function clearKeyboardInlineSplits() {
+    if (_savedPreKbSplits) {
+        const restore = (el, st) => {
+            if (!el) return;
+            if (st) el.setAttribute('style', st);
+            else el.removeAttribute('style');
+            delete el.dataset.kbSplit;
+        };
+        restore(leftPanel, _savedPreKbSplits.left);
+        restore(rightPanel, _savedPreKbSplits.right);
+        restore(seatingPanel, _savedPreKbSplits.seating);
+        restore(mainContainer, _savedPreKbSplits.main);
+        _savedPreKbSplits = null;
+        return;
+    }
+    [leftPanel, rightPanel, seatingPanel, mainContainer].forEach(el => {
+        if (el && el.dataset.kbSplit === '1') {
+            el.style.height = '';
+            el.style.flexBasis = '';
+            el.style.flexGrow = '';
+            el.style.flexShrink = '';
+            el.style.flex = '';
+            el.style.maxHeight = '';
+            delete el.dataset.kbSplit;
+        }
+    });
+}
 setupResizer(document.getElementById('resizer'), ev => {
     let w = ev.clientX - mainContainer.getBoundingClientRect().left;
     w = Math.max(160, Math.min(w, mainContainer.getBoundingClientRect().width - 160));
     leftPanel.style.flexBasis = w + 'px'; leftPanel.style.flexGrow = '0'; leftPanel.style.flexShrink = '0';
 }, 'x');
 setupResizer(document.getElementById('horizontal-resizer'), ev => {
-    let h = ev.clientY - mainContainer.getBoundingClientRect().top;
-    h = Math.max(90, Math.min(h, mainContainer.getBoundingClientRect().height - 120));
+    const kbOpen = document.body.classList.contains('keyboard-open');
+    const minBottom = kbOpen ? 52 : 110;
+    const minTop = kbOpen ? 76 : 90;
+    const rect = mainContainer.getBoundingClientRect();
+    let h = ev.clientY - rect.top;
+    h = Math.max(minTop, Math.min(h, rect.height - minBottom));
     leftPanel.style.maxHeight = 'none';
     leftPanel.style.height = h + 'px'; leftPanel.style.flexBasis = h + 'px'; leftPanel.style.flexGrow = '0'; leftPanel.style.flexShrink = '0';
+    if (kbOpen) {
+        leftPanel.dataset.kbSplit = '1';
+        if (rightPanel) { rightPanel.style.flex = '1 1 0'; rightPanel.dataset.kbSplit = '1'; }
+    } else {
+        delete leftPanel.dataset.kbSplit;
+    }
 }, 'y');
 const seatingPanel = document.getElementById('seating-panel');
 setupResizer(document.getElementById('seating-resizer'), ev => {
-    let h = ev.clientY - seatingPanel.getBoundingClientRect().top;
-    h = Math.max(110, Math.min(h, window.innerHeight * 0.72));
-    seatingPanel.style.maxHeight = 'none'; seatingPanel.style.height = h + 'px'; seatingPanel.style.flexBasis = h + 'px';
+    const kbOpen = document.body.classList.contains('keyboard-open');
+    const appRect = appContainer.getBoundingClientRect();
+    const sRect = seatingPanel.getBoundingClientRect();
+    const availH = Math.max(180, appRect.bottom - sRect.top);
+    const minBottom = kbOpen ? 56 : 110;
+    const minTop = kbOpen ? 82 : 110;
+    let h = ev.clientY - sRect.top;
+    h = Math.max(minTop, Math.min(h, kbOpen ? (availH - minBottom) : Math.min(availH - minBottom, window.innerHeight * 0.72)));
+    seatingPanel.style.maxHeight = 'none'; seatingPanel.style.height = h + 'px'; seatingPanel.style.flexBasis = h + 'px'; seatingPanel.style.flexGrow = '0'; seatingPanel.style.flexShrink = '0';
+    if (kbOpen) {
+        seatingPanel.dataset.kbSplit = '1';
+        mainContainer.style.flex = '1 1 0';
+        mainContainer.dataset.kbSplit = '1';
+    } else {
+        delete seatingPanel.dataset.kbSplit;
+    }
 }, 'y');
 function resetSeatingPanelHeight() {
-    if (seatingPanel) { seatingPanel.style.height = ''; seatingPanel.style.flexBasis = ''; seatingPanel.style.maxHeight = ''; }
+    if (seatingPanel) {
+        seatingPanel.style.height = ''; seatingPanel.style.flexBasis = ''; seatingPanel.style.maxHeight = '';
+        seatingPanel.style.flexGrow = ''; seatingPanel.style.flexShrink = '';
+        delete seatingPanel.dataset.kbSplit;
+    }
+    if (mainContainer && mainContainer.dataset.kbSplit === '1') {
+        mainContainer.style.flex = '';
+        delete mainContainer.dataset.kbSplit;
+    }
 }
 
 // ── Seating Plan Logic ──
@@ -2731,10 +3266,27 @@ function shiftSeatingColumns(delta) {
     return droppedNames;
 }
 
+let seatingControlsCollapsed = safeStorage.getItem('seatingControlsCollapsed') === '1';
+
 function renderSeatingPanel() {
     seatingPanel.innerHTML = '';
     seatingPanel.classList.toggle('seat-edit-mode', isDragMode);
     seatingPanel.classList.toggle('seat-delete-mode', isSeatDeleteMode);
+    seatingPanel.classList.toggle('controls-collapsed', seatingControlsCollapsed);
+
+    const collapseBar = document.createElement('div');
+    collapseBar.className = 'seating-collapse-bar';
+    const collapseBtn = document.createElement('button');
+    collapseBtn.type = 'button';
+    collapseBtn.className = 'seating-collapse-btn';
+    collapseBtn.textContent = seatingControlsCollapsed ? '⚙ ตั้งค่าผัง ▾' : '▴ ซ่อนแถบตั้งค่า';
+    collapseBtn.addEventListener('click', () => {
+        seatingControlsCollapsed = !seatingControlsCollapsed;
+        safeStorage.setItem('seatingControlsCollapsed', seatingControlsCollapsed ? '1' : '0');
+        seatingPanel.classList.toggle('controls-collapsed', seatingControlsCollapsed);
+        collapseBtn.textContent = seatingControlsCollapsed ? '⚙ ตั้งค่าผัง ▾' : '▴ ซ่อนแถบตั้งค่า';
+    });
+    collapseBar.appendChild(collapseBtn);
 
     const controls = document.createElement('div');
     controls.className = 'seating-controls';
@@ -2849,7 +3401,7 @@ function renderSeatingPanel() {
     if (seatingLayout.chairmanSide === 'left') { wrapper.append(chairEl, tableArea); }
     else { wrapper.append(tableArea, chairEl); }
 
-    seatingPanel.append(controls, wrapper);
+    seatingPanel.append(collapseBar, controls, wrapper);
 }
 
 function buildChairmanSlot() {
@@ -3380,6 +3932,87 @@ function initSpeechRecognition() {
     }
 }
 
+// ── Active Microphone Input Detection (Desktop / iOS Safari / Android Tablet) ──
+function formatMicSourceDisplay(rawLabel) {
+    const clean = String(rawLabel || '')
+        .replace(/^(Default|Communications)\s*[-–—:]\s*/i, '')
+        .replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '')
+        .trim();
+    if (!clean) return { shortText: '🎙️ ไมค์ระบบ', fullText: 'ไมโครโฟนหลักของระบบ (ยังไม่ได้ระบุชื่อรุ่น)' };
+
+    const shortName = clean.length > 18 ? clean.slice(0, 17).trim() + '…' : clean;
+    if (/airpods|bluetooth|hands-free|hfp|earbuds|galaxy buds|freebuds|sony\s*wf|sony\s*wh|jbl|bose|beats|soundcore/i.test(clean)) {
+        const isGenericBt = /^(bluetooth|hands-free|bluetooth headset|bluetooth audio)$/i.test(clean);
+        return {
+            shortText: isGenericBt ? '🎙️ บลูทูธ' : `🎙️ บลูทูธ: ${shortName}`,
+            fullText: `ไมค์บลูทูธ: ${clean}`
+        };
+    }
+    if (/dji|r[oø]de|boya|saramonic|hollyland|shure|fifine|hyperx|yeti|usb|wired|external|lightning|type-c|line[- ]?in|headset/i.test(clean)) {
+        const isGenericExt = /^(wired|wired headset|usb|usb audio|usb headset|external|external microphone|headset|headset microphone)$/i.test(clean);
+        return {
+            shortText: isGenericExt ? '🎙️ ไมค์เสียบ/ไวเรส' : `🎙️ ไวเรส/USB: ${shortName}`,
+            fullText: `ไมค์ภายนอก/ไวเรส: ${clean}`
+        };
+    }
+    if (/built-?in|internal|speakerphone|iphone|ipad|macbook|microphone array|realtek|intel|default/i.test(clean)) {
+        return {
+            shortText: '🎙️ ไมค์เครื่อง',
+            fullText: `ไมค์ในตัวเครื่อง: ${clean}`
+        };
+    }
+    return { shortText: `🎙️ ${shortName}`, fullText: `ไมค์ที่ใช้งานอยู่: ${clean}` };
+}
+
+function updateMicBadgeUI(visible, shortText = '', fullText = '') {
+    const badge = document.getElementById('mic-source-badge');
+    if (!badge) return;
+    badge.classList.toggle('visible', Boolean(visible));
+    if (visible) {
+        badge.textContent = shortText || '🎙️ ไมค์ระบบ';
+        badge.title = fullText ? `${fullText} (แตะเพื่อตรวจสอบใหม่)` : 'ช่องทางไมค์ที่ระบบกำลังใช้ (แตะเพื่อตรวจสอบใหม่)';
+    }
+}
+
+async function refreshActiveMicSource() {
+    if (!autoVoiceActive) {
+        updateMicBadgeUI(false);
+        return;
+    }
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== 'function') {
+        updateMicBadgeUI(true, '🎙️ ไมค์ระบบ', 'บราวเซอร์ไม่เปิดเผยรายชื่ออุปกรณ์ไมค์');
+        return;
+    }
+    try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const inputs = devices.filter(d => d.kind === 'audioinput');
+        if (!inputs.length) {
+            updateMicBadgeUI(true, '🎙️ ไมค์ระบบ', 'ไม่พบข้อมูลชื่ออุปกรณ์ไมค์');
+            return;
+        }
+        // On Desktop/Android Chrome, deviceId === 'default' reflects the active OS input.
+        // On iOS Safari, Safari exposes the active routed input (often external/Bluetooth first or single entry).
+        const defaultDev = inputs.find(d => d.deviceId === 'default' && d.label)
+            || inputs.find(d => d.label && /airpods|bluetooth|dji|r[oø]de|boya|saramonic|hollyland|usb|wired|external|headset/i.test(d.label))
+            || inputs.find(d => d.label)
+            || inputs[0];
+
+        const { shortText, fullText } = formatMicSourceDisplay(defaultDev?.label || '');
+        updateMicBadgeUI(true, shortText, fullText);
+    } catch (e) {
+        updateMicBadgeUI(true, '🎙️ ไมค์ระบบ', 'ไม่สามารถอ่านชื่อไมโครโฟนได้');
+    }
+}
+
+if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === 'function') {
+    navigator.mediaDevices.addEventListener('devicechange', () => {
+        if (autoVoiceActive) refreshActiveMicSource();
+    });
+}
+document.getElementById('mic-source-badge')?.addEventListener('click', () => {
+    if (autoVoiceActive) refreshActiveMicSource();
+});
+
 function setSpeechBtnUI(active) {
     const btn = document.getElementById('auto-voice-btn');
     const lbl = document.getElementById('auto-voice-lbl');
@@ -3387,6 +4020,15 @@ function setSpeechBtnUI(active) {
     
     btn.classList.toggle('listening', active);
     lbl.textContent = active ? 'ไมค์อัตโนมัติ: เปิดทำงาน' : 'ไมค์อัตโนมัติ: ปิด';
+    const cMic = document.getElementById('collapsed-mic-dot');
+    if (cMic) cMic.classList.toggle('active', Boolean(active));
+    if (active) {
+        updateMicBadgeUI(true, '🎙️ กำลังตรวจไมค์...', 'กำลังตรวจสอบช่องทางไมโครโฟน');
+        refreshActiveMicSource();
+        setTimeout(() => { if (autoVoiceActive) refreshActiveMicSource(); }, 600);
+    } else {
+        updateMicBadgeUI(false);
+    }
 }
 
 function appendDictationResult(finalText, interimText) {
@@ -3956,7 +4598,9 @@ function buildExportMetaAndFilename() {
     if (curComm) headerLines.push(curComm.fullName || curComm.shortName);
     if (curSess) {
         const metaBits = [`ครั้งที่ ${curSess.sessionNumber}`, `วันที่ ${dateTh}`];
-        if (curSess.startTime) metaBits.push(`เวลาเริ่มประชุม ${curSess.startTime} น.`);
+        if (curSess.startTime && curSess.endTime) metaBits.push(`เวลา ${curSess.startTime}–${curSess.endTime} น.`);
+        else if (curSess.startTime) metaBits.push(`เวลาเริ่มประชุม ${curSess.startTime} น.`);
+        else if (curSess.endTime) metaBits.push(`เวลาเลิกประชุม ${curSess.endTime} น.`);
         if (curSess.meetingRoom) metaBits.push(`ห้องประชุม ${curSess.meetingRoom}`);
         if (curPart) metaBits.push(`ตอนที่ ${curPart.partNumber}`);
         headerLines.push(metaBits.join('  |  '));
@@ -4171,9 +4815,201 @@ document.getElementById('login-btn').addEventListener('click', async function ()
             return;
         }
         if (errEl) {
-            errEl.textContent = 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ กรุณากดปุ่ม Guest ด้านล่างเพื่อใช้งานทันที';
+            errEl.textContent = isStandalone
+                ? 'เข้าสู่ระบบด้วย Google บนหน้าจอโฮมไม่สำเร็จ กรุณาใช้อีเมล/รหัสผ่านด้านล่างแทน'
+                : 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ กรุณาลองใช้อีเมล/รหัสผ่าน หรือกดปุ่ม Guest ด้านล่าง';
             errEl.style.display = 'block';
         }
+        if (isStandalone && loginEmailBox) loginEmailBox.classList.remove('hidden');
+    }
+});
+
+// ── Email/Password Login & Password Linking (fixes iOS Home Screen PWA cross-domain Google login) ──
+const loginEmailBox = document.getElementById('login-email-box');
+const loginEmailToggleBtn = document.getElementById('login-email-toggle-btn');
+const loginEmailInput = document.getElementById('login-email-input');
+const loginPasswordInput = document.getElementById('login-password-input');
+const loginEmailSubmitBtn = document.getElementById('login-email-submit-btn');
+const loginResetPwBtn = document.getElementById('login-reset-pw-btn');
+const loginRegisterToggleBtn = document.getElementById('login-register-toggle-btn');
+const loginEmailHint = document.getElementById('login-email-hint');
+const loginStatusEl = document.getElementById('login-status');
+const loginErrorEl = document.getElementById('login-error');
+let _emailAuthRegisterMode = false;
+
+function showLoginFeedback(msg, isError = true) {
+    if (loginErrorEl) { loginErrorEl.style.display = isError && msg ? 'block' : 'none'; if (isError) loginErrorEl.textContent = msg; }
+    if (loginStatusEl) { loginStatusEl.style.display = !isError && msg ? 'block' : 'none'; if (!isError) loginStatusEl.textContent = msg; }
+}
+
+function mapFirebaseAuthError(err) {
+    const code = err && err.code ? String(err.code) : '';
+    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง (หากเคยใช้ Google Login ให้เข้าจาก Safari/คอม แล้วตั้งรหัสผ่านในเมนู ☰ ก่อน)';
+    }
+    if (code === 'auth/invalid-email') return 'รูปแบบอีเมลไม่ถูกต้อง';
+    if (code === 'auth/email-already-in-use') return 'อีเมลนี้มีบัญชีอยู่แล้ว กรุณากดเข้าสู่ระบบด้วยอีเมลหรือใช้ Google Login';
+    if (code === 'auth/weak-password') return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+    if (code === 'auth/operation-not-allowed') return 'ยังไม่ได้เปิดใช้งาน Email/Password ใน Firebase Console';
+    if (code === 'auth/requires-recent-login') return 'เพื่อความปลอดภัย กรุณากด SIGN OUT แล้วเข้าสู่ระบบด้วย Google ใหม่ 1 ครั้งก่อนตั้งรหัสผ่าน';
+    if (code === 'auth/provider-already-linked') return 'บัญชีนี้ได้ผูกรหัสผ่านเรียบร้อยแล้ว';
+    if (code === 'auth/too-many-requests') return 'ลองผิดหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่';
+    return 'ดำเนินการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+}
+
+function updateEmailAuthModeUI() {
+    if (!loginEmailSubmitBtn || !loginRegisterToggleBtn) return;
+    if (_emailAuthRegisterMode) {
+        loginEmailSubmitBtn.textContent = 'สร้างบัญชีใหม่ด้วยอีเมล';
+        loginRegisterToggleBtn.textContent = 'กลับไปหน้าเข้าสู่ระบบ';
+        if (loginEmailHint) loginEmailHint.textContent = 'คำเตือน: สร้างบัญชีใหม่จะเริ่มข้อมูลว่างเปล่า หากต้องการใช้ข้อมูลเดิมจาก Google ให้ตั้งรหัสผ่านในเมนู ☰ บน Safari/คอม แทน';
+    } else {
+        loginEmailSubmitBtn.textContent = 'เข้าสู่ระบบด้วยอีเมล';
+        loginRegisterToggleBtn.textContent = 'สร้างบัญชีใหม่';
+        if (loginEmailHint) loginEmailHint.textContent = 'ใช้ได้บนแอปหน้าจอโฮม iPhone (หากเคยใช้ Google Login ให้ตั้งรหัสผ่านในเมนู ☰ บน Safari/คอม ก่อนเพื่อใช้ข้อมูลเดิม)';
+    }
+}
+
+if (isStandalone && loginEmailBox) {
+    loginEmailBox.classList.remove('hidden');
+}
+
+loginEmailToggleBtn?.addEventListener('click', () => {
+    if (!loginEmailBox) return;
+    loginEmailBox.classList.toggle('hidden');
+    if (!loginEmailBox.classList.contains('hidden')) {
+        setTimeout(() => loginEmailInput?.focus(), 60);
+    }
+});
+
+loginRegisterToggleBtn?.addEventListener('click', () => {
+    _emailAuthRegisterMode = !_emailAuthRegisterMode;
+    showLoginFeedback('', false);
+    updateEmailAuthModeUI();
+});
+
+async function submitEmailAuth() {
+    showLoginFeedback('', false);
+    const email = (loginEmailInput?.value || '').trim();
+    const pw = loginPasswordInput?.value || '';
+    if (!email || !pw) {
+        showLoginFeedback('กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน', true);
+        return;
+    }
+    if (_emailAuthRegisterMode && pw.length < 6) {
+        showLoginFeedback('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร', true);
+        return;
+    }
+    if (hasPlaceholderFirebaseKey || isSandboxedIframe || !firebaseReady || !auth || !signInWithEmailAndPassword) {
+        showLoginFeedback('ไม่สามารถเชื่อมต่อระบบบัญชีได้ในโหมดออฟไลน์ กรุณากดปุ่ม Guest ด้านล่าง', true);
+        return;
+    }
+    isOffline = false;
+    try {
+        if (_emailAuthRegisterMode) {
+            await createUserWithEmailAndPassword(auth, email, pw);
+        } else {
+            await signInWithEmailAndPassword(auth, email, pw);
+        }
+        if (loginPasswordInput) loginPasswordInput.value = '';
+    } catch (e) {
+        console.error('Email auth error:', e);
+        showLoginFeedback(mapFirebaseAuthError(e), true);
+    }
+}
+
+loginEmailSubmitBtn?.addEventListener('click', submitEmailAuth);
+loginEmailInput?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loginPasswordInput?.focus(); } });
+loginPasswordInput?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitEmailAuth(); } });
+
+loginResetPwBtn?.addEventListener('click', async () => {
+    showLoginFeedback('', false);
+    const email = (loginEmailInput?.value || '').trim();
+    if (!email) {
+        showLoginFeedback('กรุณากรอกอีเมลก่อน แล้วกด "ลืมรหัสผ่าน?"', true);
+        return;
+    }
+    if (!firebaseReady || !auth || !sendPasswordResetEmail) {
+        showLoginFeedback('ระบบบัญชีไม่พร้อมใช้งานในโหมดนี้', true);
+        return;
+    }
+    try {
+        await sendPasswordResetEmail(auth, email);
+        showLoginFeedback(`ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ ${email} แล้ว กรุณาตรวจสอบอีเมล`, false);
+    } catch (e) {
+        console.error('Reset password error:', e);
+        showLoginFeedback(mapFirebaseAuthError(e), true);
+    }
+});
+
+function refreshLinkPasswordButton(user) {
+    const btn = document.getElementById('link-password-btn');
+    if (!btn) return;
+    if (isOffline || !user || !user.email) {
+        btn.style.display = 'none';
+        return;
+    }
+    const hasPw = Array.isArray(user.providerData) && user.providerData.some(p => p.providerId === 'password');
+    btn.style.display = 'flex';
+    btn.textContent = hasPw
+        ? '✅ ผูกอีเมล/รหัสผ่านแล้ว (พร้อมใช้หน้าจอโฮม)'
+        : '🔑 ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม (iPhone)';
+    btn.dataset.linked = hasPw ? '1' : '0';
+}
+
+document.getElementById('link-password-btn')?.addEventListener('click', () => {
+    closeMenu();
+    const curUser = auth && auth.currentUser;
+    if (isOffline || !curUser || !curUser.email) return;
+    const emailEl = document.getElementById('link-pw-email');
+    const pwEl = document.getElementById('link-pw-input');
+    const cfEl = document.getElementById('link-pw-confirm');
+    const msgEl = document.getElementById('link-pw-msg');
+    if (emailEl) emailEl.value = curUser.email;
+    if (pwEl) pwEl.value = '';
+    if (cfEl) cfEl.value = '';
+    if (msgEl) {
+        const hasPw = Array.isArray(curUser.providerData) && curUser.providerData.some(p => p.providerId === 'password');
+        if (hasPw) {
+            msgEl.style.display = 'block';
+            msgEl.style.color = 'var(--accent-color)';
+            msgEl.textContent = 'บัญชีนี้ผูกรหัสผ่านเรียบร้อยแล้ว สามารถใช้หน้าจอล็อกอินด้วยอีเมลบนหน้าจอโฮม iPhone ได้ทันที (หากลืมรหัสผ่าน กด "ลืมรหัสผ่าน?" ที่หน้าเข้าสู่ระบบได้)';
+        } else {
+            msgEl.style.display = 'none';
+            msgEl.textContent = '';
+        }
+    }
+    openModal('link-password-modal');
+    setTimeout(() => pwEl?.focus(), 70);
+});
+
+document.getElementById('link-pw-save')?.addEventListener('click', async () => {
+    const curUser = auth && auth.currentUser;
+    const pw = document.getElementById('link-pw-input')?.value || '';
+    const cf = document.getElementById('link-pw-confirm')?.value || '';
+    const msgEl = document.getElementById('link-pw-msg');
+    const setMsg = (txt, ok = false) => {
+        if (!msgEl) return;
+        msgEl.style.display = 'block';
+        msgEl.style.color = ok ? 'var(--accent-color)' : '#ef4444';
+        msgEl.textContent = txt;
+    };
+    if (!curUser || !curUser.email || !EmailAuthProvider || !linkWithCredential) {
+        setMsg('ไม่พบเซสชันผู้ใช้ กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
+        return;
+    }
+    if (pw.length < 6) { setMsg('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'); return; }
+    if (pw !== cf) { setMsg('รหัสผ่านทั้งสองช่องไม่ตรงกัน'); return; }
+    try {
+        const cred = EmailAuthProvider.credential(curUser.email, pw);
+        await linkWithCredential(curUser, cred);
+        refreshLinkPasswordButton(auth.currentUser);
+        document.getElementById('link-pw-input').value = '';
+        document.getElementById('link-pw-confirm').value = '';
+        setMsg('ผูกรหัสผ่านสำเร็จ! ตอนนี้คุณสามารถล็อกอินบนแอปหน้าจอโฮม iPhone ด้วยอีเมลและรหัสผ่านนี้ได้แล้ว', true);
+    } catch (e) {
+        console.error('Link password error:', e);
+        setMsg(mapFirebaseAuthError(e));
     }
 });
 
@@ -4210,6 +5046,7 @@ async function enterApp(user) {
     if (em) em.textContent = (user && user.email) || (isOffline ? 'โหมดออฟไลน์' : '');
     if (av && user && user.photoURL) { av.src = user.photoURL; av.style.display = 'block'; }
     else if (av) { av.style.display = 'none'; }
+    refreshLinkPasswordButton(user);
 
     const savedLayout = parseInt(safeStorage.getItem('layoutMode') || '0', 10) || 0;
     setLayoutMode(savedLayout, true);
@@ -4437,12 +5274,19 @@ function renderCommitteeDropdown() {
 }
 
 function prepareAndOpenCreateSessionModal() {
+    const maxSessNum = sessions.reduce((m, x) => Math.max(m, Number(x.sessionNumber) || 0), 0);
+    const numEl = document.getElementById('new-session-number');
+    if (numEl) numEl.value = String(maxSessNum + 1);
     document.getElementById('new-session-date').value = formatLocalDateISO();
     const lastRoom = sessions.length > 0 ? (sessions[sessions.length - 1].meetingRoom || '') : '';
     const roomEl = document.getElementById('new-session-room');
     const timeEl = document.getElementById('new-session-time');
+    const endTimeEl = document.getElementById('new-session-end-time');
+    const startPartEl = document.getElementById('new-session-start-part');
     if (roomEl) roomEl.value = lastRoom;
     if (timeEl) timeEl.value = '';
+    if (endTimeEl) endTimeEl.value = '';
+    if (startPartEl) startPartEl.value = selectedNewSessionShift === 'even' ? '2' : '1';
     openModal('create-session-modal');
 }
 
@@ -4522,12 +5366,21 @@ document.getElementById('btn-session').addEventListener('click', e => {
     closeAllDropdowns(); renderSessionDropdown(); positionDropdown(dd, e.currentTarget);
 });
 
+function formatSessionTimeRange(s) {
+    if (!s) return '';
+    if (s.startTime && s.endTime) return `${s.startTime}–${s.endTime} น.`;
+    if (s.startTime) return `${s.startTime} น.`;
+    if (s.endTime) return `เลิก ${s.endTime} น.`;
+    return '';
+}
+
 function formatSessionSubMeta(s) {
     const rawDate = s.meetingDate?.seconds ? s.meetingDate.seconds * 1000 : s.meetingDate;
     const dt = rawDate ? new Date(rawDate).toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit'}) : '';
     const bits = [];
     if (dt) bits.push(dt);
-    if (s.startTime) bits.push(`${s.startTime} น.`);
+    const tRange = formatSessionTimeRange(s);
+    if (tRange) bits.push(tRange);
     if (s.meetingRoom) bits.push(s.meetingRoom);
     return bits.join(' · ');
 }
@@ -4590,7 +5443,7 @@ function renderSessionDropdown() {
     dd.appendChild(add);
 }
 
-async function selectSession(id, restoring = false, carryDraft = '') {
+async function selectSession(id, restoring = false, carryDraft = '', initialPartNumber = null) {
     if (currentPartId && hasUnsavedChanges) await saveCurrentPart();
     debouncedSaveSession.flush();
     currentSessionId = id;
@@ -4611,6 +5464,7 @@ async function selectSession(id, restoring = false, carryDraft = '') {
         if (pendingSess.partStepMode) s.partStepMode = pendingSess.partStepMode;
         if (pendingSess.meetingRoom !== undefined) s.meetingRoom = pendingSess.meetingRoom;
         if (pendingSess.startTime !== undefined) s.startTime = pendingSess.startTime;
+        if (pendingSess.endTime !== undefined) s.endTime = pendingSess.endTime;
     }
     updateSessionHeaderPill(s);
 
@@ -4639,7 +5493,7 @@ async function selectSession(id, restoring = false, carryDraft = '') {
         const targetPart = (savedPartId && parts.find(p => p.id === savedPartId)) || parts[parts.length - 1];
         await selectPart(targetPart.id, carryDraft);
     } else {
-        await createNewPart(carryDraft);
+        await createNewPart(carryDraft, initialPartNumber);
     }
     updateUnselectedGuard();
 }
@@ -4654,6 +5508,13 @@ document.getElementById('new-session-shift-selector').addEventListener('click', 
     document.querySelectorAll('#new-session-shift-selector .shift-opt').forEach(b => {
         b.classList.toggle('active', b === btn);
     });
+    const spEl = document.getElementById('new-session-start-part');
+    if (spEl) {
+        const curV = parseInt(spEl.value, 10);
+        if (!curV || curV === 1 || curV === 2) {
+            spEl.value = selectedNewSessionShift === 'even' ? '2' : '1';
+        }
+    }
 });
 
 function getSessionShiftMode(s, sessionParts) {
@@ -4719,9 +5580,12 @@ async function setCurrentSessionShiftMode(newMode) {
     debouncedSaveSession();
 }
 
-async function createNewSessionWithDate(meetingDate, carryDraft = '', partStepMode = 'odd', meetingRoom = '', startTime = '') {
+async function createNewSessionWithDate(meetingDate, carryDraft = '', partStepMode = 'odd', meetingRoom = '', startTime = '', customSessionNumber = null, startPartNumber = null, endTime = '') {
     const maxSessNum = sessions.reduce((m, x) => Math.max(m, Number(x.sessionNumber) || 0), 0);
-    const sessionNumber = maxSessNum + 1;
+    const parsedNum = parseInt(customSessionNumber, 10);
+    const sessionNumber = (!isNaN(parsedNum) && parsedNum >= 1) ? parsedNum : (maxSessNum + 1);
+    const parsedStartPart = parseInt(startPartNumber, 10);
+    const initPartNum = (!isNaN(parsedStartPart) && parsedStartPart >= 1) ? parsedStartPart : null;
     const c = committees.find(x => x.id === currentCommitteeId);
     const permanentNames = c?.permanentMembers || [];
     let initNextId = 1;
@@ -4754,6 +5618,7 @@ async function createNewSessionWithDate(meetingDate, carryDraft = '', partStepMo
             meetingDate: meetingDate.toISOString(),
             meetingRoom,
             startTime,
+            endTime,
             createdAt: Date.now(),
             updatedAt: Date.now(),
             partStepMode,
@@ -4765,43 +5630,49 @@ async function createNewSessionWithDate(meetingDate, carryDraft = '', partStepMo
         allS.push(newS);
         writeLocalCollection('sessions', allS);
         sessions.push(newS);
+        sessions.sort((a, b) => a.sessionNumber - b.sessionNumber);
         toast(`สร้างครั้งที่ ${sessionNumber} แล้ว`, 'success');
-        await selectSession(newS.id, false, carryDraft);
+        await selectSession(newS.id, false, carryDraft, initPartNum);
         return;
     }
 
     try {
         const ref = await addDoc(collection(db, getBasePath(userId), 'sessions'), {
             committeeId: currentCommitteeId, sessionNumber, meetingDate,
-            meetingRoom, startTime,
+            meetingRoom, startTime, endTime,
             createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
             partStepMode, participants: initParticipants, columnCount: 2, seatingLayout: initSeating
         });
         sessions.push({
             id: ref.id, committeeId: currentCommitteeId, sessionNumber, meetingDate,
-            meetingRoom, startTime,
+            meetingRoom, startTime, endTime,
             createdAt: new Date(), updatedAt: new Date(),
             partStepMode, participants: initParticipants, columnCount: 2, seatingLayout: initSeating
         });
+        sessions.sort((a, b) => a.sessionNumber - b.sessionNumber);
         toast(`สร้างครั้งที่ ${sessionNumber} แล้ว`, 'success');
-        await selectSession(ref.id, false, carryDraft);
+        await selectSession(ref.id, false, carryDraft, initPartNum);
     } catch (e) { toast('สร้างครั้งประชุมไม่สำเร็จ', 'error'); console.error(e); }
 }
 
 document.getElementById('create-session-save').addEventListener('click', async () => {
+    const numRaw = document.getElementById('new-session-number')?.value;
     const dateVal = document.getElementById('new-session-date').value;
     const meetingDate = dateVal ? parseLocalDateInput(dateVal) : new Date();
     const meetingRoom = (document.getElementById('new-session-room')?.value || '').trim();
     const startTime = (document.getElementById('new-session-time')?.value || '').trim();
+    const endTime = (document.getElementById('new-session-end-time')?.value || '').trim();
+    const startPartRaw = document.getElementById('new-session-start-part')?.value;
     const unsavedDraft = !currentPartId ? stripInterimPreview(ta.value).trim() : '';
     closeModal('create-session-modal');
-    await createNewSessionWithDate(meetingDate, unsavedDraft, selectedNewSessionShift, meetingRoom, startTime);
+    await createNewSessionWithDate(meetingDate, unsavedDraft, selectedNewSessionShift, meetingRoom, startTime, numRaw, startPartRaw, endTime);
 });
 
 async function editSessionNumber(s) {
     const numInput = document.getElementById('edit-session-number');
     const dateInput = document.getElementById('edit-session-date');
     const timeInput = document.getElementById('edit-session-time');
+    const endTimeInput = document.getElementById('edit-session-end-time');
     const roomInput = document.getElementById('edit-session-room');
     const saveBtn = document.getElementById('edit-session-save');
     if (!numInput || !dateInput || !saveBtn) return;
@@ -4811,11 +5682,12 @@ async function editSessionNumber(s) {
     const dObj = rawMs ? new Date(rawMs) : new Date();
     dateInput.value = formatLocalDateISO(dObj);
     if (timeInput) timeInput.value = s.startTime || '';
+    if (endTimeInput) endTimeInput.value = s.endTime || '';
     if (roomInput) roomInput.value = s.meetingRoom || '';
 
     return new Promise(resolve => {
         let settled = false;
-        const inputs = [numInput, dateInput, timeInput, roomInput].filter(Boolean);
+        const inputs = [numInput, dateInput, timeInput, endTimeInput, roomInput].filter(Boolean);
         const onKey = e => {
             if (e.key === 'Enter') { e.preventDefault(); saveBtn.click(); }
         };
@@ -4841,6 +5713,7 @@ async function editSessionNumber(s) {
             const dateVal = dateInput.value;
             const newMeetingDate = dateVal ? parseLocalDateInput(dateVal) : dObj;
             const newStartTime = (timeInput?.value || '').trim();
+            const newEndTime = (endTimeInput?.value || '').trim();
             const newMeetingRoom = (roomInput?.value || '').trim();
 
             if (isOffline) {
@@ -4848,10 +5721,11 @@ async function editSessionNumber(s) {
                 s.sessionNumber = num;
                 s.meetingDate = isoDate;
                 s.startTime = newStartTime;
+                s.endTime = newEndTime;
                 s.meetingRoom = newMeetingRoom;
                 sessions.sort((a, b) => a.sessionNumber - b.sessionNumber);
                 const allS = readLocalCollection('sessions').map(x =>
-                    x.id === s.id ? {...x, sessionNumber: num, meetingDate: isoDate, startTime: newStartTime, meetingRoom: newMeetingRoom, updatedAt: Date.now()} : x
+                    x.id === s.id ? {...x, sessionNumber: num, meetingDate: isoDate, startTime: newStartTime, endTime: newEndTime, meetingRoom: newMeetingRoom, updatedAt: Date.now()} : x
                 );
                 writeLocalCollection('sessions', allS);
                 if (currentSessionId === s.id) updateSessionHeaderPill(s);
@@ -4864,12 +5738,14 @@ async function editSessionNumber(s) {
                     sessionNumber: num,
                     meetingDate: newMeetingDate,
                     startTime: newStartTime,
+                    endTime: newEndTime,
                     meetingRoom: newMeetingRoom,
                     updatedAt: serverTimestamp()
                 });
                 s.sessionNumber = num;
                 s.meetingDate = newMeetingDate;
                 s.startTime = newStartTime;
+                s.endTime = newEndTime;
                 s.meetingRoom = newMeetingRoom;
                 sessions.sort((a, b) => a.sessionNumber - b.sessionNumber);
                 if (currentSessionId === s.id) updateSessionHeaderPill(s);
@@ -5035,6 +5911,21 @@ function renderPartDropdown() {
     add.textContent = `+ เพิ่มตอนใหม่ (ตอนที่ ${nextNum})`;
     add.addEventListener('click', () => { dd.classList.add('hidden'); createNewPart(); });
     dd.appendChild(add);
+
+    const addCustom = document.createElement('div');
+    addCustom.className = 'dd-item add-new';
+    addCustom.style.fontWeight = '500';
+    addCustom.style.fontSize = '0.82rem';
+    addCustom.textContent = '+ เพิ่มตอน (กำหนดเลขตอนเอง...)';
+    addCustom.addEventListener('click', async () => {
+        dd.classList.add('hidden');
+        const val = await askNumberModal('สร้างตอนใหม่', 'ระบุเลขตอนที่ต้องการเริ่ม', nextNum);
+        if (val === null || val === '') return;
+        const num = parseInt(val, 10);
+        if (isNaN(num) || num < 1) return;
+        await createNewPart('', num);
+    });
+    dd.appendChild(addCustom);
 }
 
 async function selectPart(id, carryDraft = '') {
@@ -5096,9 +5987,10 @@ async function selectPart(id, carryDraft = '') {
     }
 }
 
-async function createNewPart(initialContent = '') {
+async function createNewPart(initialContent = '', customPartNumber = null) {
     if (!currentSessionId) return;
-    const partNumber = computeNextPartNumber();
+    const parsedCustom = parseInt(customPartNumber, 10);
+    const partNumber = (!isNaN(parsedCustom) && parsedCustom >= 1) ? parsedCustom : computeNextPartNumber();
 
     if (isOffline) {
         const newP = {id: 'part-' + Date.now(), sessionId: currentSessionId, partNumber, content: initialContent, updatedAt: Date.now()};
@@ -5354,6 +6246,7 @@ async function syncAllPendingToCloud() {
                     partStepMode: shadow.partStepMode || 'odd',
                     ...(shadow.meetingRoom !== undefined ? {meetingRoom: shadow.meetingRoom} : {}),
                     ...(shadow.startTime !== undefined ? {startTime: shadow.startTime} : {}),
+                    ...(shadow.endTime !== undefined ? {endTime: shadow.endTime} : {}),
                     updatedAt: serverTimestamp()
                 });
                 clearPendingSessionShadow(sid);
@@ -5477,6 +6370,7 @@ document.getElementById('open-history-btn').addEventListener('click', async () =
                     String(s.sessionNumber).includes(term) ||
                     (s.meetingRoom || '').toLowerCase().includes(term) ||
                     (s.startTime || '').toLowerCase().includes(term) ||
+                    (s.endTime || '').toLowerCase().includes(term) ||
                     s._dateSearch.includes(term)
                 )
                 : allSessions;
@@ -5524,11 +6418,12 @@ document.getElementById('open-history-btn').addEventListener('click', async () =
                 const pCount = (s.id === currentSessionId ? participants.length : (s.participants?.length || 0));
                 const shiftText = s.partStepMode ? (SHIFT_LABELS[s.partStepMode] || '') : '';
 
+                const timeRangeStr = formatSessionTimeRange(s);
                 const metaEl = document.createElement('div');
                 metaEl.style.cssText = 'font-size:0.74rem;color:var(--text-secondary);font-family:"DM Mono",monospace;';
                 metaEl.textContent = [
                     `ประชุม ${meetStr}`,
-                    s.startTime ? `เวลา ${s.startTime} น.` : '',
+                    timeRangeStr ? `เวลา ${timeRangeStr}` : '',
                     s.meetingRoom ? `ห้อง ${s.meetingRoom}` : '',
                     updStr ? `ล่าสุด ${updStr}` : '',
                     shiftText,
@@ -6201,6 +7096,20 @@ window.addEventListener('beforeunload', e => {
 // ── Mobile Viewport, iOS Safari Keyboard & Orientation Fixes ──
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 let _vvRaf = null;
+let _lastVvH = -1;
+let _lastVvTop = -1;
+let _lastKbOpen = false;
+
+function scrollEditorToBottom(moveCaretToEnd = false) {
+    const ed = document.getElementById('transcript-textarea');
+    if (!ed) return;
+    if (moveCaretToEnd) {
+        const endPos = ed.value.length;
+        try { ed.setSelectionRange(endPos, endPos); } catch (e) {}
+    }
+    ed.scrollTop = ed.scrollHeight;
+}
+
 function updateAppViewport() {
     const vv = window.visualViewport;
     if (!vv) return;
@@ -6208,13 +7117,34 @@ function updateAppViewport() {
     const offsetTop = Math.max(0, Math.round(vv.offsetTop));
     const isKbOpen = (window.innerHeight - h) > 120 || (window.innerWidth <= 500 && h < 480);
 
-    document.documentElement.style.setProperty('--app-vh', h + 'px');
-    document.body.classList.toggle('keyboard-open', isKbOpen);
+    if (Math.abs(h - _lastVvH) >= 2) {
+        _lastVvH = h;
+        document.documentElement.style.setProperty('--app-vh', h + 'px');
+    }
+
+    if (isKbOpen !== _lastKbOpen) {
+        _lastKbOpen = isKbOpen;
+        document.body.classList.toggle('keyboard-open', isKbOpen);
+        if (isKbOpen) {
+            enterKeyboardSplitMode();
+            if (document.activeElement === document.getElementById('transcript-textarea')) {
+                requestAnimationFrame(() => scrollEditorToBottom(false));
+            }
+        } else {
+            clearKeyboardInlineSplits();
+        }
+    }
 
     if (isKbOpen) {
-        document.documentElement.style.setProperty('--app-top', offsetTop + 'px');
+        if (Math.abs(offsetTop - _lastVvTop) >= 2) {
+            _lastVvTop = offsetTop;
+            document.documentElement.style.setProperty('--app-top', offsetTop + 'px');
+        }
     } else {
-        document.documentElement.style.setProperty('--app-top', '0px');
+        if (_lastVvTop !== 0) {
+            _lastVvTop = 0;
+            document.documentElement.style.setProperty('--app-top', '0px');
+        }
         if (window.scrollY > 0 || offsetTop > 0) {
             window.scrollTo(0, 0);
         }
@@ -6233,10 +7163,22 @@ if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', scheduleViewportUpdate);
     window.visualViewport.addEventListener('scroll', scheduleViewportUpdate);
     window.addEventListener('orientationchange', () => {
+        _lastVvH = -1;
         setTimeout(updateAppViewport, 250);
         setTimeout(updateAppViewport, 550);
     });
     updateAppViewport();
+}
+
+// When tapping into transcript editor from unfocused state, jump to the bottom line so user immediately sees latest line
+const _taFocusEl = document.getElementById('transcript-textarea');
+if (_taFocusEl) {
+    _taFocusEl.addEventListener('focus', () => {
+        scrollEditorToBottom(true);
+        requestAnimationFrame(() => scrollEditorToBottom(false));
+        setTimeout(() => scrollEditorToBottom(false), 160);
+        setTimeout(() => scrollEditorToBottom(false), 380);
+    });
 }
 
 if (isIOS) {
@@ -6244,13 +7186,14 @@ if (isIOS) {
         if (!e.target || !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         scheduleViewportUpdate();
         setTimeout(updateAppViewport, 150);
-        setTimeout(updateAppViewport, 350);
+        setTimeout(updateAppViewport, 360);
     });
     document.addEventListener('focusout', e => {
         if (!e.target || !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         setTimeout(() => {
             if (!document.activeElement || !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
                 window.scrollTo(0, 0);
+                _lastVvTop = 0;
                 document.documentElement.style.setProperty('--app-top', '0px');
                 updateAppViewport();
             }
@@ -6274,10 +7217,10 @@ if (isSandboxedIframe && window.location.protocol !== 'file:') {
     fbScript.type = 'module';
     fbScript.textContent = [
         'import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";',
-        'import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";',
+        'import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";',
         'import { getFirestore, doc, setDoc, onSnapshot, collection, getDocs, deleteDoc, addDoc, updateDoc, serverTimestamp, query, orderBy, writeBatch, where, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";',
         'if (window.__mnAttachFirebase) {',
-        '  window.__mnAttachFirebase({ initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously, signInWithCustomToken, getFirestore, doc, setDoc, onSnapshot, collection, getDocs, deleteDoc, addDoc, updateDoc, serverTimestamp, query, orderBy, writeBatch, where, limit });',
+        '  window.__mnAttachFirebase({ initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential, sendPasswordResetEmail, getFirestore, doc, setDoc, onSnapshot, collection, getDocs, deleteDoc, addDoc, updateDoc, serverTimestamp, query, orderBy, writeBatch, where, limit });',
         '}'
     ].join('\n');
     document.head.appendChild(fbScript);
