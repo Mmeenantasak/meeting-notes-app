@@ -22,6 +22,7 @@
     <style>
         :root {
             color-scheme: light;
+            --app-font: 'Sarabun', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             --text-scale: 1.0;
             --list-scale: 1.0;
             --cols: 2;
@@ -121,9 +122,9 @@
             overscroll-behavior: none;
         }
         body {
-            font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-family: var(--app-font);
             font-weight: 400;
-            font-size: 15px;
+            font-size: 15.5px;
             letter-spacing: 0.01em;
             background-color: var(--bg-gradient-start);
             background-image: var(--bg-ambient);
@@ -251,7 +252,7 @@
             border: 1px solid var(--border-color);
             background: var(--bg-panel);
             color: var(--text-primary);
-            font-size: 0.82rem;
+            font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
             transition: border-color 0.15s, background 0.15s;
@@ -621,7 +622,7 @@
             border: 1px solid var(--border-color);
             background: var(--bg-panel-solid);
             color: var(--text-primary);
-            font-size: 0.78rem;
+            font-size: 0.86rem;
             font-weight: 600;
             cursor: pointer;
             transition: border-color 0.12s, background 0.12s;
@@ -704,7 +705,7 @@
             min-height: 52px;
             padding: 0.95rem 1.05rem 2.5rem;
             resize: none;
-            font-family: 'Sarabun', sans-serif;
+            font-family: var(--app-font);
             font-size: max(16px, calc(17px * var(--text-scale))) !important;
             font-weight: 400;
             line-height: 1.7;
@@ -1038,8 +1039,8 @@
             top: 0;
             left: 0;
             bottom: 0;
-            width: 310px;
-            max-width: 86vw;
+            width: 332px;
+            max-width: 88vw;
             background: var(--bg-panel-solid);
             border-right: 1px solid var(--border-color);
             z-index: 500;
@@ -1067,22 +1068,22 @@
         .menu-section { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border-color); }
         .menu-user { display: flex; align-items: center; gap: 0.7rem; }
         .menu-user-info { flex: 1; min-width: 0; }
-        .menu-user-name { font-size: 0.88rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .menu-user-email { font-size: 0.72rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .menu-user-name { font-size: 0.98rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .menu-user-email { font-size: 0.82rem; font-weight: 500; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .menu-label {
-            font-size: 0.65rem;
-            font-family: 'DM Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
             color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.03em;
             margin-bottom: 0.5rem;
         }
         .menu-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0.4rem 0;
-            font-size: 0.88rem;
+            padding: 0.42rem 0;
+            font-size: 0.94rem;
+            font-weight: 600;
         }
         .menu-toggle {
             width: 42px;
@@ -1117,13 +1118,13 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.32rem;
-            padding: 0.44rem 0.35rem;
+            gap: 0.35rem;
+            padding: 0.48rem 0.4rem;
             border-radius: 10px;
             border: 1px solid var(--border-color);
             background: transparent;
             color: var(--text-secondary);
-            font-size: 0.74rem;
+            font-size: 0.86rem;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.15s, border-color 0.15s, color 0.15s;
@@ -1145,12 +1146,12 @@
         }
         .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
         .menu-btn {
-            padding: 0.52rem 0.5rem;
+            padding: 0.58rem 0.55rem;
             border-radius: 10px;
             border: 1px solid var(--border-color);
             background: transparent;
             color: var(--text-primary);
-            font-size: 0.76rem;
+            font-size: 0.88rem;
             font-weight: 600;
             cursor: pointer;
             text-align: center;
@@ -1163,18 +1164,18 @@
         .menu-manage-btn {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            padding: 0.55rem 0.75rem;
+            gap: 0.55rem;
+            padding: 0.6rem 0.8rem;
             border-radius: 10px;
             border: 1px solid var(--border-color);
             background: transparent;
             color: var(--text-primary);
-            font-size: 0.88rem;
-            font-weight: 500;
+            font-size: 0.92rem;
+            font-weight: 600;
             cursor: pointer;
             transition: background 0.15s;
             width: 100%;
-            margin-bottom: 0.35rem;
+            margin-bottom: 0.38rem;
             text-align: left;
         }
         .menu-manage-btn:hover { background: var(--bg-subtle); }
@@ -1208,10 +1209,11 @@
         }
         .dd-panel.hidden { display: none; }
         .dd-item {
-            padding: 0.6rem 0.75rem;
+            padding: 0.62rem 0.78rem;
             border-radius: 9px;
             cursor: pointer;
-            font-size: 0.88rem;
+            font-size: 0.94rem;
+            font-weight: 500;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -1392,38 +1394,39 @@
             flex-shrink: 0;
         }
         .btn-primary {
-            padding: 0.52rem 1.05rem;
+            padding: 0.56rem 1.1rem;
             border-radius: 10px;
             background: var(--btn-base-bg);
             color: var(--btn-text);
             border: 1px solid var(--border-color);
-            font-size: 0.82rem;
+            font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
         }
         .btn-primary:hover { background: var(--btn-base-hover); }
         .btn-secondary {
-            padding: 0.52rem 1.05rem;
+            padding: 0.56rem 1.05rem;
             border-radius: 10px;
             background: transparent;
             color: var(--text-primary);
             border: 1px solid var(--border-color);
-            font-size: 0.82rem;
+            font-size: 0.9rem;
+            font-weight: 500;
             cursor: pointer;
         }
         .btn-secondary:hover { background: var(--bg-subtle); }
         .btn-danger {
-            padding: 0.52rem 1.05rem;
+            padding: 0.56rem 1.1rem;
             border-radius: 10px;
             background: #ef4444;
             color: #fff;
             border: none;
-            font-size: 0.82rem;
+            font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
         }
         .form-label {
-            font-size: 0.74rem;
+            font-size: 0.84rem;
             color: var(--text-secondary);
             margin-bottom: 0.35rem;
             display: block;
@@ -1494,13 +1497,13 @@
         .ai-tool-btn {
             display: inline-flex;
             align-items: center;
-            gap: 0.32rem;
-            padding: 0.42rem 0.72rem;
+            gap: 0.35rem;
+            padding: 0.45rem 0.78rem;
             border-radius: 9px;
             border: 1px solid var(--border-color);
             background: var(--bg-panel);
             color: var(--text-primary);
-            font-size: 0.78rem;
+            font-size: 0.86rem;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.14s, border-color 0.14s;
@@ -2185,7 +2188,7 @@
             </div>
             <button id="signout-btn-menu" type="button">SIGN OUT</button>
         </div>
-        <button id="link-password-btn" class="menu-manage-btn" type="button" style="display:none;margin-top:0.55rem;margin-bottom:0;font-size:0.78rem;padding:0.42rem 0.65rem;">ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม (iPhone)</button>
+        <button id="link-password-btn" class="menu-manage-btn" type="button" style="display:none;margin-top:0.55rem;margin-bottom:0;font-size:0.86rem;padding:0.48rem 0.7rem;">ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม</button>
     </div>
 
     <div class="menu-section">
@@ -2204,29 +2207,52 @@
                 <span class="theme-swatch" style="background:#85CED1;"></span>Aqua
             </button>
         </div>
+        <div style="margin:0.45rem 0 0.55rem;">
+            <div class="menu-row" style="padding:0.2rem 0 0.3rem;">
+                <span>ฟอนต์ (Font)</span>
+            </div>
+            <select id="font-family-select" class="form-input" style="padding:0.42rem 0.65rem;margin-bottom:0.4rem;">
+                <option value="Sarabun">Sarabun (สารบรรณ — ทางการ)</option>
+                <option value="IBM Plex Sans Thai">IBM Plex Sans Thai (คมชัด มินิมอล)</option>
+                <option value="Noto Sans Thai">Noto Sans Thai (สะอาด สบายตา)</option>
+                <option value="Anuphan">Anuphan (อนุพันธ์ — โมเดิร์น)</option>
+                <option value="Prompt">Prompt (พร้อม — โค้งมน)</option>
+                <option value="Kanit">Kanit (คณิต — ตัวชัดเด่น)</option>
+                <option value="K2D">K2D (กึ่งทางการ สระชัด)</option>
+                <option value="system">ฟอนต์เครื่อง (System — ลื่นสุด)</option>
+            </select>
+            <div style="display:flex;gap:0.35rem;align-items:center;">
+                <button type="button" id="custom-font-upload-btn" class="btn-secondary" style="flex:1;font-size:0.82rem;padding:0.38rem 0.55rem;display:inline-flex;align-items:center;justify-content:center;gap:0.35rem;">
+                    <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                    <span>เพิ่มฟอนต์จากเครื่อง (.ttf/.woff2)</span>
+                </button>
+                <button type="button" id="custom-font-clear-btn" class="btn-secondary" style="display:none;font-size:0.8rem;padding:0.38rem 0.55rem;color:#ef4444;border-color:rgba(239,68,68,0.4);" title="ลบฟอนต์ที่เพิ่มจากเครื่อง">ลบ</button>
+                <input type="file" id="custom-font-input" accept=".ttf,.otf,.woff2,.woff" style="display:none;">
+            </div>
+        </div>
         <div class="menu-row">
             <span>รูปแบบหน้าจอ</span>
             <div style="display:flex;gap:0.35rem;">
-                <button class="btn-secondary" id="layout-toggle-btn" type="button" style="font-size:0.7rem;padding:0.25rem 0.6rem;">NORMAL</button>
-                <button class="btn-secondary" id="ratio-toggle" type="button" style="font-size:0.7rem;padding:0.25rem 0.6rem;">AUTO</button>
+                <button class="btn-secondary" id="layout-toggle-btn" type="button" style="font-size:0.8rem;padding:0.3rem 0.65rem;">NORMAL</button>
+                <button class="btn-secondary" id="ratio-toggle" type="button" style="font-size:0.8rem;padding:0.3rem 0.65rem;">AUTO</button>
             </div>
         </div>
         <div style="margin-top:0.5rem;">
             <div class="menu-label">ขนาดตัวอักษร</div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
-                <span style="font-size:0.82rem;color:var(--text-secondary);">เนื้อหา (Text)</span>
+                <span style="font-size:0.9rem;font-weight:500;color:var(--text-secondary);">เนื้อหา (Text)</span>
                 <div style="display:flex;gap:0.35rem;align-items:center;">
-                    <button class="btn-secondary" id="text-zoom-dec" type="button" style="width:28px;height:28px;padding:0;">−</button>
-                    <span id="text-zoom-display" style="font-family:'DM Mono',monospace;font-size:0.75rem;width:38px;text-align:center;">100%</span>
-                    <button class="btn-secondary" id="text-zoom-inc" type="button" style="width:28px;height:28px;padding:0;">+</button>
+                    <button class="btn-secondary" id="text-zoom-dec" type="button" style="width:30px;height:30px;padding:0;">−</button>
+                    <span id="text-zoom-display" style="font-family:'DM Mono',monospace;font-size:0.82rem;width:42px;text-align:center;">100%</span>
+                    <button class="btn-secondary" id="text-zoom-inc" type="button" style="width:30px;height:30px;padding:0;">+</button>
                 </div>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:0.82rem;color:var(--text-secondary);">รายชื่อ (Names)</span>
+                <span style="font-size:0.9rem;font-weight:500;color:var(--text-secondary);">รายชื่อ (Names)</span>
                 <div style="display:flex;gap:0.35rem;align-items:center;">
-                    <button class="btn-secondary" id="list-zoom-dec" type="button" style="width:28px;height:28px;padding:0;">−</button>
-                    <span id="list-zoom-display" style="font-family:'DM Mono',monospace;font-size:0.75rem;width:38px;text-align:center;">100%</span>
-                    <button class="btn-secondary" id="list-zoom-inc" type="button" style="width:28px;height:28px;padding:0;">+</button>
+                    <button class="btn-secondary" id="list-zoom-dec" type="button" style="width:30px;height:30px;padding:0;">−</button>
+                    <span id="list-zoom-display" style="font-family:'DM Mono',monospace;font-size:0.82rem;width:42px;text-align:center;">100%</span>
+                    <button class="btn-secondary" id="list-zoom-inc" type="button" style="width:30px;height:30px;padding:0;">+</button>
                 </div>
             </div>
         </div>
@@ -2278,7 +2304,7 @@
             <div class="form-group">
                 <label class="form-label" style="display:block;margin-bottom:0.4rem;">วางรายชื่อกรรมาธิการ / ผู้เข้าร่วมที่นี่ (1 บรรทัดต่อ 1 ตำแหน่งที่นั่ง):</label>
                 <div style="position:relative;">
-                    <textarea id="seating-multi-textarea" style="width:100%;height:180px;padding:0.75rem;border-radius:10px;resize:none;font-family:'Sarabun',sans-serif;font-size:0.95rem;line-height:1.55;" placeholder="ใส่รายชื่อคนแรกแถวนี้&#10;ใส่คนถัดไปแถวนี้..."></textarea>
+                    <textarea id="seating-multi-textarea" style="width:100%;height:180px;padding:0.75rem;border-radius:10px;resize:none;font-family:var(--app-font);font-size:0.95rem;line-height:1.55;" placeholder="ใส่รายชื่อคนแรกแถวนี้&#10;ใส่คนถัดไปแถวนี้..."></textarea>
                     <div id="seating-multi-ac-list" style="position:absolute;background:var(--bg-overlay-solid);border:1px solid var(--border-color);border-radius:10px;max-height:150px;overflow-y:auto;z-index:650;display:none;margin-top:2px;box-shadow:0 8px 24px rgba(0,0,0,0.45);min-width:220px;max-width:92%;"></div>
                 </div>
             </div>
@@ -2358,7 +2384,7 @@
             <div id="extract-status-bar" class="extract-status"></div>
             <p style="font-size:0.78rem;color:var(--text-secondary);margin:0 0 0.4rem;">วางรายชื่อ 1 บรรทัดต่อ 1 คน หรือวางข้อความสแกนดิบๆ / รูปภาพ แล้วกดปุ่มสกัดชื่อด้านบน:</p>
             <div style="position:relative;">
-                <textarea id="bulk-textarea" style="width:100%;height:175px;padding:0.75rem;border-radius:10px;resize:none;font-family:'Sarabun',sans-serif;font-size:0.95rem;" placeholder="นายสมชาย ใจดี&#10;นางสาวสมหญิง รักชาติ&#10;(หรือวางข้อความสแกนที่มีเลขข้อ/ตำแหน่งปนอยู่ แล้วกด AI สกัดชื่อ หรือ คัดชื่อออฟไลน์)"></textarea>
+                <textarea id="bulk-textarea" style="width:100%;height:175px;padding:0.75rem;border-radius:10px;resize:none;font-family:var(--app-font);font-size:0.95rem;" placeholder="นายสมชาย ใจดี&#10;นางสาวสมหญิง รักชาติ&#10;(หรือวางข้อความสแกนที่มีเลขข้อ/ตำแหน่งปนอยู่ แล้วกด AI สกัดชื่อ หรือ คัดชื่อออฟไลน์)"></textarea>
                 <div id="bulk-autocomplete-list" style="position:absolute;background:var(--bg-overlay-solid);border:1px solid var(--border-color);border-radius:10px;max-height:150px;overflow-y:auto;z-index:650;display:none;margin-top:2px;box-shadow:0 8px 24px rgba(0,0,0,0.35);min-width:200px;max-width:90%;"></div>
             </div>
             <div id="extract-preview-box" class="extract-preview-box">
@@ -3261,6 +3287,176 @@ document.getElementById('theme-pills')?.addEventListener('click', e => {
     if (btn && btn.dataset.theme) applyTheme(btn.dataset.theme);
 });
 applyTheme(safeStorage.getItem('theme') || 'dark');
+
+// ── Thai Web Font Picker (Lazy Google Fonts + Custom Local Font Upload in IndexedDB) ──
+const PRESET_GOOGLE_FONTS = {
+    'Sarabun': null, // already preloaded in <head>
+    'IBM Plex Sans Thai': 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap',
+    'Noto Sans Thai': 'https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap',
+    'Anuphan': 'https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap',
+    'Prompt': 'https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap',
+    'Kanit': 'https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap',
+    'K2D': 'https://fonts.googleapis.com/css2?family=K2D:wght@400;500;600;700&display=swap'
+};
+const FONT_IDB_NAME = 'mn_custom_fonts_v1';
+const FONT_IDB_STORE = 'fonts';
+const SYSTEM_FONT_STACK = '-apple-system, BlinkMacSystemFont, "Thonburi", "Sukhumvit Set", "Segoe UI", sans-serif';
+const _loadedGoogleFontLinks = new Set(['Sarabun']);
+let _customFontName = '';
+
+function openFontIDB() {
+    return new Promise((resolve, reject) => {
+        if (!window.indexedDB) { reject(new Error('no-idb')); return; }
+        const req = indexedDB.open(FONT_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(FONT_IDB_STORE)) {
+                req.result.createObjectStore(FONT_IDB_STORE);
+            }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+async function saveCustomFontIDB(name, arrayBuffer) {
+    try {
+        const idb = await openFontIDB();
+        await new Promise((resolve, reject) => {
+            const tx = idb.transaction(FONT_IDB_STORE, 'readwrite');
+            tx.objectStore(FONT_IDB_STORE).put({ name, buffer: arrayBuffer }, 'user_font');
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+        });
+        idb.close();
+    } catch (e) { console.warn('Save custom font failed:', e); }
+}
+
+async function loadCustomFontIDB() {
+    try {
+        const idb = await openFontIDB();
+        const rec = await new Promise((resolve, reject) => {
+            const tx = idb.transaction(FONT_IDB_STORE, 'readonly');
+            const req = tx.objectStore(FONT_IDB_STORE).get('user_font');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+        });
+        idb.close();
+        return rec;
+    } catch (e) { return null; }
+}
+
+async function deleteCustomFontIDB() {
+    try {
+        const idb = await openFontIDB();
+        await new Promise((resolve, reject) => {
+            const tx = idb.transaction(FONT_IDB_STORE, 'readwrite');
+            tx.objectStore(FONT_IDB_STORE).delete('user_font');
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+        });
+        idb.close();
+    } catch (e) {}
+}
+
+function ensureCustomFontOption(displayName) {
+    const sel = document.getElementById('font-family-select');
+    const clearBtn = document.getElementById('custom-font-clear-btn');
+    if (!sel) return;
+    let opt = sel.querySelector('option[value="custom"]');
+    if (displayName) {
+        if (!opt) {
+            opt = document.createElement('option');
+            opt.value = 'custom';
+            sel.insertBefore(opt, sel.firstChild);
+        }
+        opt.textContent = `${displayName} (ฟอนต์จากเครื่อง)`;
+        if (clearBtn) clearBtn.style.display = 'inline-flex';
+    } else {
+        if (opt) opt.remove();
+        if (clearBtn) clearBtn.style.display = 'none';
+    }
+}
+
+function loadGoogleFontIfNeeded(fontKey) {
+    const url = PRESET_GOOGLE_FONTS[fontKey];
+    if (!url || _loadedGoogleFontLinks.has(fontKey)) return;
+    _loadedGoogleFontLinks.add(fontKey);
+    const lnk = document.createElement('link');
+    lnk.rel = 'stylesheet';
+    lnk.href = url;
+    document.head.appendChild(lnk);
+}
+
+function applyAppFont(fontKey) {
+    const sel = document.getElementById('font-family-select');
+    let chosen = fontKey || 'Sarabun';
+    if (chosen === 'custom' && !_customFontName) chosen = 'Sarabun';
+
+    if (chosen === 'system') {
+        document.documentElement.style.setProperty('--app-font', SYSTEM_FONT_STACK);
+    } else if (chosen === 'custom') {
+        document.documentElement.style.setProperty('--app-font', `'MNCustomUserFont', 'Sarabun', ${SYSTEM_FONT_STACK}`);
+    } else {
+        if (!(chosen in PRESET_GOOGLE_FONTS)) chosen = 'Sarabun';
+        loadGoogleFontIfNeeded(chosen);
+        document.documentElement.style.setProperty('--app-font', `'${chosen}', ${SYSTEM_FONT_STACK}`);
+    }
+    if (sel && sel.querySelector(`option[value="${chosen}"]`)) {
+        sel.value = chosen;
+    }
+    safeStorage.setItem('appFont', chosen);
+}
+
+async function registerCustomFontFace(name, buffer) {
+    if (typeof FontFace === 'undefined') throw new Error('บราวเซอร์ไม่รองรับการโหลดฟอนต์จากไฟล์');
+    const face = new FontFace('MNCustomUserFont', buffer);
+    const loaded = await face.load();
+    document.fonts.add(loaded);
+    _customFontName = name;
+    ensureCustomFontOption(name);
+}
+
+document.getElementById('font-family-select')?.addEventListener('change', e => {
+    applyAppFont(e.target.value);
+});
+document.getElementById('custom-font-upload-btn')?.addEventListener('click', () => {
+    document.getElementById('custom-font-input')?.click();
+});
+document.getElementById('custom-font-input')?.addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 15 * 1024 * 1024) return;
+    try {
+        const buf = await file.arrayBuffer();
+        const cleanName = file.name.replace(/\.(ttf|otf|woff2|woff)$/i, '').trim() || 'Custom Font';
+        await registerCustomFontFace(cleanName, buf.slice(0));
+        await saveCustomFontIDB(cleanName, buf);
+        applyAppFont('custom');
+    } catch (err) {
+        console.warn('Custom font load failed:', err);
+    }
+});
+document.getElementById('custom-font-clear-btn')?.addEventListener('click', async () => {
+    _customFontName = '';
+    await deleteCustomFontIDB();
+    ensureCustomFontOption('');
+    if (safeStorage.getItem('appFont') === 'custom') {
+        applyAppFont('Sarabun');
+    }
+});
+
+// Initialize saved font (including any locally stored custom font in IndexedDB)
+(async function initSavedAppFont() {
+    const savedFont = safeStorage.getItem('appFont') || 'Sarabun';
+    const rec = await loadCustomFontIDB();
+    if (rec && rec.name && rec.buffer) {
+        try {
+            await registerCustomFontFace(rec.name, rec.buffer);
+        } catch (e) {}
+    }
+    applyAppFont(savedFont);
+})();
 
 // ── Layout Mode Toggle (NORMAL / SEATING - No Focus!) ──
 const appContainer = document.getElementById('app-container');
