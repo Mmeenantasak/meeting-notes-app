@@ -1511,6 +1511,22 @@
             background: var(--accent-bg);
         }
         .ai-tool-btn:disabled { opacity: 0.55; cursor: wait; }
+        .ui-ico { width: 14px; height: 14px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .status-dot.live { background: #22c55e; }
+        .menu-btn.with-ico {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.38rem;
+        }
         .ai-img-chip {
             display: none;
             align-items: center;
@@ -2027,7 +2043,10 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:0.35rem;"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"/><path d="M12 8V16"/><path d="M8 12H16"/></svg>
             Sign in with Google
         </button>
-        <button id="login-email-toggle-btn" class="login-btn guest" type="button" style="font-size:0.84rem;padding:0.65rem 1.2rem;">🔑 เข้าสู่ระบบด้วยอีเมล / รหัสผ่าน</button>
+        <button id="login-email-toggle-btn" class="login-btn guest" type="button" style="font-size:0.84rem;padding:0.65rem 1.2rem;">
+            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+            เข้าสู่ระบบด้วยอีเมล / รหัสผ่าน
+        </button>
         <div id="login-email-box" class="login-email-box hidden">
             <input type="email" id="login-email-input" placeholder="อีเมล (เช่น Gmail ของคุณ)" autocomplete="email">
             <input type="password" id="login-password-input" placeholder="รหัสผ่าน" autocomplete="current-password">
@@ -2093,7 +2112,7 @@
     <div id="collapsed-header-bar" role="button" tabindex="0" title="แตะเพื่อขยายแถบเมนูด้านบน">
         <span id="collapsed-hdr-summary">เลือกคณะกรรมาธิการ</span>
         <span class="collapsed-hdr-right">
-            <span id="collapsed-mic-dot">🎙️ กำลังฟัง</span>
+            <span id="collapsed-mic-dot"><span class="status-dot live" style="margin-right:4px;"></span>กำลังฟัง</span>
             <span id="collapsed-save-text">READY</span>
             <span style="font-weight:700;color:var(--accent-color);">▾ เมนู</span>
         </span>
@@ -2166,7 +2185,7 @@
             </div>
             <button id="signout-btn-menu" type="button">SIGN OUT</button>
         </div>
-        <button id="link-password-btn" class="menu-manage-btn" type="button" style="display:none;margin-top:0.55rem;margin-bottom:0;font-size:0.78rem;padding:0.42rem 0.65rem;">🔑 ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม (iPhone)</button>
+        <button id="link-password-btn" class="menu-manage-btn" type="button" style="display:none;margin-top:0.55rem;margin-bottom:0;font-size:0.78rem;padding:0.42rem 0.65rem;">ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม (iPhone)</button>
     </div>
 
     <div class="menu-section">
@@ -2218,7 +2237,10 @@
         <div class="menu-grid">
             <button class="menu-btn" id="add-btn" type="button">+ เพิ่มชื่อ</button>
             <button class="menu-btn" id="bulk-add-btn" type="button">วางหลายชื่อ</button>
-            <button class="menu-btn full" id="ai-smart-add-btn" type="button" style="border-color:var(--accent-border);background:var(--accent-bg);">✨ AI สกัดรายชื่อ (รูปภาพ / ข้อความสแกน)</button>
+            <button class="menu-btn full with-ico" id="ai-smart-add-btn" type="button" style="border-color:var(--accent-border);background:var(--accent-bg);">
+                <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg>
+                <span>AI สกัดรายชื่อ (รูปภาพ / ข้อความสแกน)</span>
+            </button>
             <button class="menu-btn" id="import-excel-btn" type="button">นำเข้า Excel</button>
             <button class="menu-btn" id="copy-names-btn" type="button">คัดลอกรายชื่อ</button>
             <button class="menu-btn" id="save-list-btn" type="button">บันทึกกลุ่มชื่อ</button>
@@ -2235,7 +2257,7 @@
         <button class="menu-manage-btn" id="open-history-btn" type="button">ประวัติการประชุม</button>
         <button class="menu-manage-btn" id="open-people-db-btn" type="button">จัดการฐานข้อมูลรายชื่อบุคคล</button>
         <button class="menu-manage-btn" id="open-committee-db-btn" type="button">จัดการคณะกรรมาธิการ</button>
-        <button class="menu-manage-btn" id="open-ai-key-btn" type="button" style="margin-top:0.35rem;">🔑 ตั้งค่า Gemini API Key (สำหรับ AI สกัดชื่อ)</button>
+        <button class="menu-manage-btn" id="open-ai-key-btn" type="button" style="margin-top:0.35rem;">ตั้งค่า Gemini API Key (สำหรับ AI สกัดชื่อ)</button>
         <button class="menu-manage-btn" id="recover-data-btn" type="button" style="margin-top:0.35rem;">กู้คืนข้อมูลตกค้าง (Recovery)</button>
     </div>
 </div>
@@ -2249,7 +2271,7 @@
 <div id="seating-assign-modal" class="modal-overlay hidden">
     <div class="modal-box" style="max-width:520px;">
         <div class="modal-header">
-            <h3 id="seating-assign-title">🪑 จัดตำแหน่งที่นั่งแถวถอยห่างจากประธาน</h3>
+            <h3 id="seating-assign-title">จัดตำแหน่งที่นั่งแถวถอยห่างจากประธาน</h3>
             <button class="modal-close" type="button" data-close="seating-assign-modal">&times;</button>
         </div>
         <div class="modal-body">
@@ -2278,7 +2300,7 @@
 <!-- Edit / Select Name Modal -->
 <div id="edit-name-modal" class="modal-overlay hidden">
     <div class="modal-box" style="max-width:500px;height:78vh;">
-        <div class="modal-header"><h3 id="edit-name-modal-title">👤 เลือกหรือเพิ่มชื่อ</h3><button class="modal-close" type="button" data-close="edit-name-modal">&times;</button></div>
+        <div class="modal-header"><h3 id="edit-name-modal-title">เลือกหรือเพิ่มชื่อ</h3><button class="modal-close" type="button" data-close="edit-name-modal">&times;</button></div>
         <div class="modal-body" style="display:flex;flex-direction:column;gap:0.55rem;min-height:0;">
             <input type="text" id="edit-name-input" class="form-input" placeholder="พิมพ์ค้นหาหรือใส่ชื่อใหม่..." autocomplete="off">
             <div id="autocomplete-list"></div>
@@ -2311,11 +2333,22 @@
         <div class="modal-header"><h3>วางหลายชื่อ / สกัดรายชื่ออัตโนมัติ</h3><button class="modal-close" type="button" data-close="bulk-add-modal">&times;</button></div>
         <div class="modal-body">
             <div class="ai-extract-bar">
-                <button type="button" class="ai-tool-btn" id="ai-img-pick-btn" title="ถ่ายรูปหรือเลือกรูปใบรายชื่อเพื่อให้ AI อ่าน">📷 รูปใบรายชื่อ</button>
+                <button type="button" class="ai-tool-btn" id="ai-img-pick-btn" title="ถ่ายรูปหรือเลือกรูปใบรายชื่อเพื่อให้ AI อ่าน">
+                    <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+                    <span>รูปใบรายชื่อ</span>
+                </button>
                 <input type="file" id="ai-img-input" accept="image/*" style="display:none;">
-                <button type="button" class="ai-tool-btn primary-ai" id="ai-extract-btn" title="ใช้ Gemini AI อ่านรูปหรือข้อความสแกนแล้วคัดเฉพาะชื่อคน">✨ AI สกัดชื่อ (Gemini)</button>
-                <button type="button" class="ai-tool-btn" id="offline-extract-btn" title="คัดกรองเฉพาะชื่อคนจากข้อความสแกนแบบออฟไลน์ในเครื่อง (ไม่ส่งออกเน็ต)">⚡ คัดชื่อออฟไลน์</button>
-                <button type="button" class="ai-tool-btn" id="bulk-open-key-btn" title="ตั้งค่า Gemini API Key ส่วนตัว" style="margin-left:auto;padding:0.42rem 0.55rem;">🔑</button>
+                <button type="button" class="ai-tool-btn primary-ai" id="ai-extract-btn" title="ใช้ Gemini AI อ่านรูปหรือข้อความสแกนแล้วคัดเฉพาะชื่อคน">
+                    <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg>
+                    <span>AI สกัดชื่อ (Gemini)</span>
+                </button>
+                <button type="button" class="ai-tool-btn" id="offline-extract-btn" title="คัดกรองเฉพาะชื่อคนจากข้อความสแกนแบบออฟไลน์ในเครื่อง (ไม่ส่งออกเน็ต)">
+                    <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/></svg>
+                    <span>คัดชื่อออฟไลน์</span>
+                </button>
+                <button type="button" class="ai-tool-btn" id="bulk-open-key-btn" title="ตั้งค่า Gemini API Key ส่วนตัว" aria-label="ตั้งค่า Gemini API Key" style="margin-left:auto;padding:0.42rem 0.55rem;">
+                    <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>
+                </button>
             </div>
             <div id="ai-img-chip" class="ai-img-chip">
                 <img id="ai-img-thumb" alt="ตัวอย่างรูปใบรายชื่อ">
@@ -2325,7 +2358,7 @@
             <div id="extract-status-bar" class="extract-status"></div>
             <p style="font-size:0.78rem;color:var(--text-secondary);margin:0 0 0.4rem;">วางรายชื่อ 1 บรรทัดต่อ 1 คน หรือวางข้อความสแกนดิบๆ / รูปภาพ แล้วกดปุ่มสกัดชื่อด้านบน:</p>
             <div style="position:relative;">
-                <textarea id="bulk-textarea" style="width:100%;height:175px;padding:0.75rem;border-radius:10px;resize:none;font-family:'Sarabun',sans-serif;font-size:0.95rem;" placeholder="นายสมชาย ใจดี&#10;นางสาวสมหญิง รักชาติ&#10;(หรือวางข้อความสแกนที่มีเลขข้อ/ตำแหน่งปนอยู่ แล้วกด ✨ AI สกัดชื่อ หรือ ⚡ คัดชื่อออฟไลน์)"></textarea>
+                <textarea id="bulk-textarea" style="width:100%;height:175px;padding:0.75rem;border-radius:10px;resize:none;font-family:'Sarabun',sans-serif;font-size:0.95rem;" placeholder="นายสมชาย ใจดี&#10;นางสาวสมหญิง รักชาติ&#10;(หรือวางข้อความสแกนที่มีเลขข้อ/ตำแหน่งปนอยู่ แล้วกด AI สกัดชื่อ หรือ คัดชื่อออฟไลน์)"></textarea>
                 <div id="bulk-autocomplete-list" style="position:absolute;background:var(--bg-overlay-solid);border:1px solid var(--border-color);border-radius:10px;max-height:150px;overflow-y:auto;z-index:650;display:none;margin-top:2px;box-shadow:0 8px 24px rgba(0,0,0,0.35);min-width:200px;max-width:90%;"></div>
             </div>
             <div id="extract-preview-box" class="extract-preview-box">
@@ -2350,7 +2383,7 @@
 <!-- Gemini API Key Settings Modal (BYOK stored strictly in local browser storage) -->
 <div id="ai-key-modal" class="modal-overlay hidden" style="z-index:770;">
     <div class="modal-box" style="max-width:440px;">
-        <div class="modal-header"><h3>🔑 ตั้งค่า Gemini API Key ส่วนตัว</h3><button class="modal-close" type="button" data-close="ai-key-modal">&times;</button></div>
+        <div class="modal-header"><h3>ตั้งค่า Gemini API Key ส่วนตัว</h3><button class="modal-close" type="button" data-close="ai-key-modal">&times;</button></div>
         <div class="modal-body">
             <p style="margin:0 0 0.7rem;font-size:0.8rem;color:var(--text-secondary);line-height:1.5;">
                 คีย์จะถูกเก็บไว้<strong>เฉพาะในเบราว์เซอร์เครื่องนี้ (localStorage)</strong> ไม่ได้บันทึกขึ้น GitHub หรือ Firestore — ขอคีย์ฟรีได้ที่
@@ -2360,7 +2393,7 @@
                 <label class="form-label" for="gemini-api-key-input">Gemini API Key</label>
                 <div style="display:flex;gap:0.4rem;">
                     <input type="password" id="gemini-api-key-input" class="form-input" placeholder="วางคีย์ (AIza...)" autocomplete="off" style="flex:1;">
-                    <button type="button" id="gemini-key-vis-btn" class="btn-secondary" style="padding:0 0.65rem;flex-shrink:0;" title="แสดง/ซ่อนคีย์">👁️</button>
+                    <button type="button" id="gemini-key-vis-btn" class="btn-secondary" style="padding:0 0.65rem;flex-shrink:0;display:inline-flex;align-items:center;" title="แสดง/ซ่อนคีย์" aria-label="แสดงหรือซ่อนคีย์"><svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg></button>
                 </div>
             </div>
             <div class="form-group" style="margin-bottom:0.5rem;">
@@ -2532,7 +2565,7 @@
         <div class="modal-header"><h3>จัดการฐานข้อมูลรายชื่อบุคคล</h3><button class="modal-close" type="button" data-close="people-db-modal">&times;</button></div>
         <div class="modal-body">
             <button class="btn-primary" type="button" id="db-add-btn" style="margin-bottom:0.65rem;">+ เพิ่มชื่อใหม่</button>
-            <input type="text" id="people-search" class="db-search" placeholder="🔍 ค้นหาชื่อบุคคล...">
+            <input type="text" id="people-search" class="db-search" placeholder="ค้นหาชื่อบุคคล...">
             <div id="people-count" class="db-count"></div>
             <div id="people-db-list" class="db-list"></div>
         </div>
@@ -2547,9 +2580,9 @@
         <div class="modal-body">
             <div style="display:flex;gap:0.5rem;margin-bottom:0.65rem;align-items:center;flex-wrap:wrap;">
                 <button class="btn-primary" type="button" id="committee-db-add-btn">+ เพิ่มคณะใหม่</button>
-                <button class="btn-secondary" type="button" id="committee-dedup-btn" style="color:#f59e0b;border-color:rgba(245,158,11,0.45);">🧹 ลบคณะซ้ำที่ว่าง</button>
+                <button class="btn-secondary" type="button" id="committee-dedup-btn" style="color:#f59e0b;border-color:rgba(245,158,11,0.45);">ลบคณะซ้ำที่ว่าง</button>
             </div>
-            <input type="text" id="committee-search" class="db-search" placeholder="🔍 ค้นหาคณะ...">
+            <input type="text" id="committee-search" class="db-search" placeholder="ค้นหาคณะ...">
             <div id="committee-count" class="db-count"></div>
             <div id="committee-db-list" class="db-list"></div>
         </div>
@@ -2572,7 +2605,7 @@
         <div class="modal-header"><h3 id="add-person-title">เพิ่มชื่อบุคคล</h3><button class="modal-close" type="button" data-close="add-person-modal">&times;</button></div>
         <div class="modal-body">
             <input type="text" id="add-person-input" class="form-input" placeholder="ชื่อ-นามสกุล / ตำแหน่ง">
-            <div id="add-person-warning" style="color:#ef4444;font-size:0.76rem;margin-top:0.5rem;display:none;">⚠️ ชื่อนี้มีอยู่ในฐานข้อมูลแล้ว</div>
+            <div id="add-person-warning" style="color:#ef4444;font-size:0.76rem;margin-top:0.5rem;display:none;">ชื่อนี้มีอยู่ในฐานข้อมูลแล้ว</div>
         </div>
         <div class="modal-footer">
             <button class="btn-secondary" type="button" data-close="add-person-modal">ยกเลิก</button>
@@ -3494,12 +3527,12 @@ function renderSeatingPanel() {
     const collapseBtn = document.createElement('button');
     collapseBtn.type = 'button';
     collapseBtn.className = 'seating-collapse-btn';
-    collapseBtn.textContent = seatingControlsCollapsed ? '⚙ ตั้งค่าผัง ▾' : '▴ ซ่อนแถบตั้งค่า';
+    collapseBtn.textContent = seatingControlsCollapsed ? 'ตั้งค่าผัง ▾' : '▴ ซ่อนแถบตั้งค่า';
     collapseBtn.addEventListener('click', () => {
         seatingControlsCollapsed = !seatingControlsCollapsed;
         safeStorage.setItem('seatingControlsCollapsed', seatingControlsCollapsed ? '1' : '0');
         seatingPanel.classList.toggle('controls-collapsed', seatingControlsCollapsed);
-        collapseBtn.textContent = seatingControlsCollapsed ? '⚙ ตั้งค่าผัง ▾' : '▴ ซ่อนแถบตั้งค่า';
+        collapseBtn.textContent = seatingControlsCollapsed ? 'ตั้งค่าผัง ▾' : '▴ ซ่อนแถบตั้งค่า';
     });
     collapseBar.appendChild(collapseBtn);
 
@@ -4153,30 +4186,30 @@ function formatMicSourceDisplay(rawLabel) {
         .replace(/^(Default|Communications)\s*[-–—:]\s*/i, '')
         .replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '')
         .trim();
-    if (!clean) return { shortText: '🎙️ ไมค์ระบบ', fullText: 'ไมโครโฟนหลักของระบบ (ยังไม่ได้ระบุชื่อรุ่น)' };
+    if (!clean) return { shortText: 'ไมค์ระบบ', fullText: 'ไมโครโฟนหลักของระบบ (ยังไม่ได้ระบุชื่อรุ่น)' };
 
     const shortName = clean.length > 18 ? clean.slice(0, 17).trim() + '…' : clean;
     if (/airpods|bluetooth|hands-free|hfp|earbuds|galaxy buds|freebuds|sony\s*wf|sony\s*wh|jbl|bose|beats|soundcore/i.test(clean)) {
         const isGenericBt = /^(bluetooth|hands-free|bluetooth headset|bluetooth audio)$/i.test(clean);
         return {
-            shortText: isGenericBt ? '🎙️ บลูทูธ' : `🎙️ บลูทูธ: ${shortName}`,
+            shortText: isGenericBt ? 'บลูทูธ' : `บลูทูธ: ${shortName}`,
             fullText: `ไมค์บลูทูธ: ${clean}`
         };
     }
     if (/dji|r[oø]de|boya|saramonic|hollyland|shure|fifine|hyperx|yeti|usb|wired|external|lightning|type-c|line[- ]?in|headset/i.test(clean)) {
         const isGenericExt = /^(wired|wired headset|usb|usb audio|usb headset|external|external microphone|headset|headset microphone)$/i.test(clean);
         return {
-            shortText: isGenericExt ? '🎙️ ไมค์เสียบ/ไวเรส' : `🎙️ ไวเรส/USB: ${shortName}`,
+            shortText: isGenericExt ? 'ไมค์เสียบ/ไวเรส' : `ไวเรส/USB: ${shortName}`,
             fullText: `ไมค์ภายนอก/ไวเรส: ${clean}`
         };
     }
     if (/built-?in|internal|speakerphone|iphone|ipad|macbook|microphone array|realtek|intel|default/i.test(clean)) {
         return {
-            shortText: '🎙️ ไมค์เครื่อง',
+            shortText: 'ไมค์เครื่อง',
             fullText: `ไมค์ในตัวเครื่อง: ${clean}`
         };
     }
-    return { shortText: `🎙️ ${shortName}`, fullText: `ไมค์ที่ใช้งานอยู่: ${clean}` };
+    return { shortText: shortName, fullText: `ไมค์ที่ใช้งานอยู่: ${clean}` };
 }
 
 function updateMicBadgeUI(visible, shortText = '', fullText = '') {
@@ -4184,7 +4217,7 @@ function updateMicBadgeUI(visible, shortText = '', fullText = '') {
     if (!badge) return;
     badge.classList.toggle('visible', Boolean(visible));
     if (visible) {
-        badge.textContent = shortText || '🎙️ ไมค์ระบบ';
+        badge.innerHTML = `<span class="status-dot live"></span><span>${escapeHtml(shortText || 'ไมค์ระบบ')}</span>`;
         badge.title = fullText ? `${fullText} (แตะเพื่อตรวจสอบใหม่)` : 'ช่องทางไมค์ที่ระบบกำลังใช้ (แตะเพื่อตรวจสอบใหม่)';
     }
 }
@@ -4195,14 +4228,14 @@ async function refreshActiveMicSource() {
         return;
     }
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== 'function') {
-        updateMicBadgeUI(true, '🎙️ ไมค์ระบบ', 'บราวเซอร์ไม่เปิดเผยรายชื่ออุปกรณ์ไมค์');
+        updateMicBadgeUI(true, 'ไมค์ระบบ', 'บราวเซอร์ไม่เปิดเผยรายชื่ออุปกรณ์ไมค์');
         return;
     }
     try {
         const devices = await navigator.mediaDevices.enumerateDevices();
         const inputs = devices.filter(d => d.kind === 'audioinput');
         if (!inputs.length) {
-            updateMicBadgeUI(true, '🎙️ ไมค์ระบบ', 'ไม่พบข้อมูลชื่ออุปกรณ์ไมค์');
+            updateMicBadgeUI(true, 'ไมค์ระบบ', 'ไม่พบข้อมูลชื่ออุปกรณ์ไมค์');
             return;
         }
         // On Desktop/Android Chrome, deviceId === 'default' reflects the active OS input.
@@ -4215,7 +4248,7 @@ async function refreshActiveMicSource() {
         const { shortText, fullText } = formatMicSourceDisplay(defaultDev?.label || '');
         updateMicBadgeUI(true, shortText, fullText);
     } catch (e) {
-        updateMicBadgeUI(true, '🎙️ ไมค์ระบบ', 'ไม่สามารถอ่านชื่อไมโครโฟนได้');
+        updateMicBadgeUI(true, 'ไมค์ระบบ', 'ไม่สามารถอ่านชื่อไมโครโฟนได้');
     }
 }
 
@@ -4238,7 +4271,7 @@ function setSpeechBtnUI(active) {
     const cMic = document.getElementById('collapsed-mic-dot');
     if (cMic) cMic.classList.toggle('active', Boolean(active));
     if (active) {
-        updateMicBadgeUI(true, '🎙️ กำลังตรวจไมค์...', 'กำลังตรวจสอบช่องทางไมโครโฟน');
+        updateMicBadgeUI(true, 'กำลังตรวจไมค์...', 'กำลังตรวจสอบช่องทางไมโครโฟน');
         refreshActiveMicSource();
         setTimeout(() => { if (autoVoiceActive) refreshActiveMicSource(); }, 600);
     } else {
@@ -4465,7 +4498,7 @@ let autocompleteContext = null;
 function openEditName(id, name) {
     editingParticipantId = id;
     autocompleteContext = null;
-    document.getElementById('edit-name-modal-title').textContent = id !== null ? '✏️ แก้ไขชื่อผู้เข้าร่วม' : '👤 เพิ่มผู้เข้าร่วม';
+    document.getElementById('edit-name-modal-title').textContent = id !== null ? 'แก้ไขชื่อผู้เข้าร่วม' : 'เพิ่มผู้เข้าร่วม';
     document.getElementById('edit-name-input').value = name || '';
     openModal('edit-name-modal');
     setTimeout(() => { document.getElementById('edit-name-input').focus(); showAutocomplete(); }, 60);
@@ -4616,9 +4649,10 @@ function refreshAiKeyButtonUI() {
     const btn = document.getElementById('open-ai-key-btn');
     if (!btn) return;
     const hasKey = Boolean(getGeminiApiKey());
-    btn.textContent = hasKey
-        ? `✅ Gemini AI พร้อมใช้ (${getGeminiModel()})`
-        : '🔑 ตั้งค่า Gemini API Key (สำหรับ AI สกัดชื่อ)';
+    const keySvg = '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>';
+    btn.innerHTML = hasKey
+        ? `<span class="status-dot live"></span><span>Gemini AI พร้อมใช้ (${escapeHtml(getGeminiModel())})</span>`
+        : `${keySvg}<span>ตั้งค่า Gemini API Key</span>`;
 }
 refreshAiKeyButtonUI();
 
@@ -4632,7 +4666,7 @@ function openAiKeyModal() {
         if (getGeminiApiKey()) {
             msg.style.display = 'block';
             msg.style.color = 'var(--accent-color)';
-            msg.textContent = 'ตั้งค่า API Key ไว้ในเครื่องนี้แล้ว พร้อมใช้งานปุ่ม ✨ AI สกัดชื่อ';
+            msg.textContent = 'ตั้งค่า API Key ไว้ในเครื่องนี้แล้ว พร้อมใช้งานปุ่ม AI สกัดชื่อ';
         } else {
             msg.style.display = 'none';
             msg.textContent = '';
@@ -4688,7 +4722,7 @@ function setExtractStatus(text, isErr = false, showKeyShortcut = false) {
         kBtn.type = 'button';
         kBtn.className = 'btn-secondary';
         kBtn.style.cssText = 'padding:0.2rem 0.55rem;font-size:0.74rem;';
-        kBtn.textContent = '🔑 ตั้งค่า API Key';
+        kBtn.textContent = 'ตั้งค่า API Key';
         kBtn.addEventListener('click', openAiKeyModal);
         el.appendChild(kBtn);
     }
@@ -4835,7 +4869,7 @@ async function attachAiImageFile(file) {
         if (thumb) thumb.src = _aiAttachedImage.dataUrl;
         if (nm) nm.textContent = _aiAttachedImage.name;
         if (chip) chip.classList.add('visible');
-        setExtractStatus('แนบรูปเรียบร้อย กดปุ่ม "✨ AI สกัดชื่อ (Gemini)" ได้เลย');
+        setExtractStatus('แนบรูปเรียบร้อย กดปุ่ม "AI สกัดชื่อ (Gemini)" ได้เลย');
     } catch (e) {
         setExtractStatus(e.message || 'ไม่สามารถอ่านรูปภาพได้', true);
     }
@@ -5034,12 +5068,12 @@ document.getElementById('bulk-textarea')?.addEventListener('paste', e => {
 document.getElementById('ai-extract-btn')?.addEventListener('click', async () => {
     const rawText = (document.getElementById('bulk-textarea')?.value || '').trim();
     if (!rawText && !_aiAttachedImage) {
-        setExtractStatus('กรุณาวางข้อความสแกนในช่องด้านล่าง หรือกด "📷 รูปใบรายชื่อ" ก่อนครับ', true);
+        setExtractStatus('กรุณาวางข้อความสแกนในช่องด้านล่าง หรือกด "รูปใบรายชื่อ" ก่อนครับ', true);
         return;
     }
     const btn = document.getElementById('ai-extract-btn');
     if (btn) btn.disabled = true;
-    setExtractStatus(`✨ กำลังให้ Gemini (${getGeminiModel()}) สกัดรายชื่อ...`);
+    setExtractStatus(`กำลังให้ Gemini (${getGeminiModel()}) สกัดรายชื่อ...`);
     try {
         const names = await extractNamesWithGemini(rawText, _aiAttachedImage);
         if (names === null) return;
@@ -5054,7 +5088,7 @@ document.getElementById('ai-extract-btn')?.addEventListener('click', async () =>
         renderExtractPreview();
         const newCnt = _extractPreviewItems.filter(it => it.checked).length;
         const dupCnt = _extractPreviewItems.length - newCnt;
-        setExtractStatus(`✅ AI สกัดได้ ${names.length} คน (${dupCnt ? `ชื่อใหม่ ${newCnt} · มีในห้องแล้ว ${dupCnt}` : 'ชื่อใหม่ทั้งหมด'}) — ตรวจดูแล้วกดเพิ่มได้เลย`);
+        setExtractStatus(`AI สกัดได้ ${names.length} คน (${dupCnt ? `ชื่อใหม่ ${newCnt} · มีในห้องแล้ว ${dupCnt}` : 'ชื่อใหม่ทั้งหมด'}) — ตรวจดูแล้วกดเพิ่มได้เลย`);
     } catch (err) {
         console.error('Gemini extract error:', err);
         setExtractStatus(`AI สกัดชื่อไม่สำเร็จ: ${err.message || 'ตรวจสอบ API Key หรือการเชื่อมต่อเน็ต'}`, true, true);
@@ -5077,9 +5111,9 @@ document.getElementById('offline-extract-btn')?.addEventListener('click', () => 
     if (names.length) {
         const newCnt = _extractPreviewItems.filter(it => it.checked).length;
         const dupCnt = _extractPreviewItems.length - newCnt;
-        setExtractStatus(`⚡ คัดชื่อแบบออฟไลน์ได้ ${names.length} คน (${dupCnt ? `ชื่อใหม่ ${newCnt} · มีในห้องแล้ว ${dupCnt}` : 'ชื่อใหม่ทั้งหมด'} · คัดออก ${dropped.length} บรรทัด)`);
+        setExtractStatus(`คัดชื่อแบบออฟไลน์ได้ ${names.length} คน (${dupCnt ? `ชื่อใหม่ ${newCnt} · มีในห้องแล้ว ${dupCnt}` : 'ชื่อใหม่ทั้งหมด'} · คัดออก ${dropped.length} บรรทัด)`);
     } else {
-        setExtractStatus(`ไม่พบชื่อที่ตรงรูปแบบคำนำหน้า (ดูใน "บรรทัดที่คัดออก" หรือใช้ ✨ AI สกัดชื่อ)`, true);
+        setExtractStatus(`ไม่พบชื่อที่ตรงรูปแบบคำนำหน้า (ดูใน "บรรทัดที่คัดออก" หรือใช้ AI สกัดชื่อ)`, true);
     }
 });
 
@@ -5707,10 +5741,11 @@ function refreshLinkPasswordButton(user) {
         return;
     }
     const hasPw = Array.isArray(user.providerData) && user.providerData.some(p => p.providerId === 'password');
+    const lockSvg = '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>';
     btn.style.display = 'flex';
-    btn.textContent = hasPw
-        ? '🔑 เปลี่ยนรหัสผ่าน (แอปหน้าจอโฮม)'
-        : '🔑 ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม (iPhone)';
+    btn.innerHTML = hasPw
+        ? `${lockSvg}<span>เปลี่ยนรหัสผ่าน (แอปหน้าจอโฮม)</span>`
+        : `${lockSvg}<span>ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม</span>`;
     btn.dataset.linked = hasPw ? '1' : '0';
 }
 
@@ -6007,7 +6042,7 @@ function renderCommitteeDropdown() {
     searchWrapper.style.padding = '0.35rem';
     const searchInput = document.createElement('input');
     searchInput.type = 'text';
-    searchInput.placeholder = '🔍 ค้นหาคณะกรรมาธิการ...';
+    searchInput.placeholder = 'ค้นหาคณะกรรมาธิการ...';
     searchInput.className = 'form-input';
     searchInput.style.cssText = 'padding:0.42rem 0.65rem;font-size:0.85rem;';
     searchWrapper.appendChild(searchInput);
@@ -7351,9 +7386,9 @@ function renderPeopleList(arr) {
         const actions = document.createElement('div');
         actions.className = 'db-row-actions';
         const editBtn = document.createElement('button');
-        editBtn.type = 'button'; editBtn.className = 'db-action-btn'; editBtn.title = 'แก้ไข'; editBtn.textContent = '✏️';
+        editBtn.type = 'button'; editBtn.className = 'db-action-btn'; editBtn.title = 'แก้ไข'; editBtn.innerHTML = '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>';
         const delBtn = document.createElement('button');
-        delBtn.type = 'button'; delBtn.className = 'db-action-btn del'; delBtn.title = 'ลบ'; delBtn.textContent = '🗑️';
+        delBtn.type = 'button'; delBtn.className = 'db-action-btn del'; delBtn.title = 'ลบ'; delBtn.innerHTML = '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>';
 
         editBtn.addEventListener('click', () => {
             const input = document.getElementById('add-person-input');
@@ -7529,13 +7564,13 @@ function renderCommitteeDB() {
         const permCount = (c.permanentMembers || []).length;
         const permBtn = document.createElement('button');
         permBtn.type = 'button'; permBtn.className = 'db-action-btn'; permBtn.title = 'จัดการรายชื่อคนประจำคณะ';
-        permBtn.textContent = `👥 ${permCount}`;
+        permBtn.innerHTML = `<svg class="ui-ico" style="margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>${permCount}`;
 
         const editBtn = document.createElement('button');
-        editBtn.type = 'button'; editBtn.className = 'db-action-btn'; editBtn.title = 'แก้ไขชื่อคณะ'; editBtn.textContent = '✏️';
+        editBtn.type = 'button'; editBtn.className = 'db-action-btn'; editBtn.title = 'แก้ไขชื่อคณะ'; editBtn.innerHTML = '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>';
 
         const delBtn = document.createElement('button');
-        delBtn.type = 'button'; delBtn.className = 'db-action-btn del'; delBtn.title = 'ลบคณะ'; delBtn.textContent = '🗑️';
+        delBtn.type = 'button'; delBtn.className = 'db-action-btn del'; delBtn.title = 'ลบคณะ'; delBtn.innerHTML = '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>';
 
         permBtn.addEventListener('click', () => openPermanentMembersEditor(c));
         editBtn.addEventListener('click', () => {
@@ -7672,7 +7707,7 @@ function openPermanentMembersEditor(committee) {
         const header = document.createElement('div');
         header.className = 'modal-header';
         const h3 = document.createElement('h3');
-        h3.textContent = `👥 คนประจำคณะ: ${committee.shortName}`;
+        h3.textContent = `คนประจำคณะ: ${committee.shortName}`;
         const closeB = document.createElement('button');
         closeB.type = 'button'; closeB.className = 'modal-close'; closeB.innerHTML = '&times;';
         closeB.onclick = () => overlay.remove();
@@ -7699,7 +7734,7 @@ function openPermanentMembersEditor(committee) {
                 sp.style.fontSize = '0.88rem';
                 sp.textContent = name;
                 const dBtn = document.createElement('button');
-                dBtn.type = 'button'; dBtn.className = 'db-action-btn del'; dBtn.textContent = '🗑️';
+                dBtn.type = 'button'; dBtn.className = 'db-action-btn del'; dBtn.title = 'ลบ'; dBtn.innerHTML = '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>';
                 dBtn.onclick = () => { perms.splice(idx, 1); render(); };
                 r.append(sp, dBtn);
                 permListEl.appendChild(r);
@@ -7817,7 +7852,7 @@ function updateOfflineBadge() {
     const badge = document.getElementById('offline-badge');
     if (!badge) return;
     if (!navigator.onLine) {
-        badge.textContent = '⚠ OFFLINE';
+        badge.textContent = 'OFFLINE';
         badge.style.display = 'block';
     } else if (isOffline) {
         badge.textContent = 'LOCAL MODE';
