@@ -1,0 +1,41 @@
+name: Automated E2E Tester Bot
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-test:
+    name: Playwright Browser Regression Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright Chromium
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install chromium
+
+      - name: Run E2E Smoke & Regression Suite
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 &
+          SERVER_PID=$!
+          sleep 1
+          TEST_URL=http://127.0.0.1:4173/ node tests/e2e.mjs
+          TEST_EXIT=$?
+          kill $SERVER_PID || true
+          exit $TEST_EXIT
