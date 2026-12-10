@@ -2425,7 +2425,7 @@ requestAnimationFrame(function () {
 // Firebase SDK bindings (populated by optional <script type="module"> bridge below when configured)
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
     getRedirectResult, signOut, onAuthStateChanged, signInAnonymously, signInWithCustomToken,
-    signInWithEmailAndPassword, createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential, sendPasswordResetEmail,
+    signInWithEmailAndPassword, createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential, sendPasswordResetEmail, updatePassword,
     getFirestore, doc, setDoc, onSnapshot, collection, getDocs, deleteDoc, addDoc,
     updateDoc, serverTimestamp, query, orderBy, writeBatch, where, limit;
 let provider = null;
@@ -2590,6 +2590,7 @@ window.__mnAttachFirebase = function (sdk) {
         EmailAuthProvider = sdk.EmailAuthProvider;
         linkWithCredential = sdk.linkWithCredential;
         sendPasswordResetEmail = sdk.sendPasswordResetEmail;
+        updatePassword = sdk.updatePassword;
 
         getFirestore = sdk.getFirestore;
         doc = sdk.doc;
@@ -4852,7 +4853,7 @@ function mapFirebaseAuthError(err) {
     if (code === 'auth/email-already-in-use') return 'อีเมลนี้มีบัญชีอยู่แล้ว กรุณากดเข้าสู่ระบบด้วยอีเมลหรือใช้ Google Login';
     if (code === 'auth/weak-password') return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
     if (code === 'auth/operation-not-allowed') return 'ยังไม่ได้เปิดใช้งาน Email/Password ใน Firebase Console';
-    if (code === 'auth/requires-recent-login') return 'เพื่อความปลอดภัย กรุณากด SIGN OUT แล้วเข้าสู่ระบบด้วย Google ใหม่ 1 ครั้งก่อนตั้งรหัสผ่าน';
+    if (code === 'auth/requires-recent-login') return 'เพื่อความปลอดภัย กรุณากด SIGN OUT แล้วเข้าสู่ระบบใหม่ 1 ครั้งก่อนตั้ง/เปลี่ยนรหัสผ่าน';
     if (code === 'auth/provider-already-linked') return 'บัญชีนี้ได้ผูกรหัสผ่านเรียบร้อยแล้ว';
     if (code === 'auth/too-many-requests') return 'ลองผิดหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่';
     return 'ดำเนินการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
@@ -4953,7 +4954,7 @@ function refreshLinkPasswordButton(user) {
     const hasPw = Array.isArray(user.providerData) && user.providerData.some(p => p.providerId === 'password');
     btn.style.display = 'flex';
     btn.textContent = hasPw
-        ? '✅ ผูกอีเมล/รหัสผ่านแล้ว (พร้อมใช้หน้าจอโฮม)'
+        ? '🔑 เปลี่ยนรหัสผ่าน (แอปหน้าจอโฮม)'
         : '🔑 ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม (iPhone)';
     btn.dataset.linked = hasPw ? '1' : '0';
 }
@@ -4962,19 +4963,23 @@ document.getElementById('link-password-btn')?.addEventListener('click', () => {
     closeMenu();
     const curUser = auth && auth.currentUser;
     if (isOffline || !curUser || !curUser.email) return;
+    const hasPw = Array.isArray(curUser.providerData) && curUser.providerData.some(p => p.providerId === 'password');
+    const titleEl = document.querySelector('#link-password-modal .modal-header h3');
+    const saveEl = document.getElementById('link-pw-save');
     const emailEl = document.getElementById('link-pw-email');
     const pwEl = document.getElementById('link-pw-input');
     const cfEl = document.getElementById('link-pw-confirm');
     const msgEl = document.getElementById('link-pw-msg');
+    if (titleEl) titleEl.textContent = hasPw ? 'เปลี่ยนรหัสผ่าน (แอปหน้าจอโฮม)' : 'ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม';
+    if (saveEl) saveEl.textContent = hasPw ? 'เปลี่ยนรหัสผ่าน' : 'บันทึกรหัสผ่าน';
     if (emailEl) emailEl.value = curUser.email;
     if (pwEl) pwEl.value = '';
     if (cfEl) cfEl.value = '';
     if (msgEl) {
-        const hasPw = Array.isArray(curUser.providerData) && curUser.providerData.some(p => p.providerId === 'password');
         if (hasPw) {
             msgEl.style.display = 'block';
-            msgEl.style.color = 'var(--accent-color)';
-            msgEl.textContent = 'บัญชีนี้ผูกรหัสผ่านเรียบร้อยแล้ว สามารถใช้หน้าจอล็อกอินด้วยอีเมลบนหน้าจอโฮม iPhone ได้ทันที (หากลืมรหัสผ่าน กด "ลืมรหัสผ่าน?" ที่หน้าเข้าสู่ระบบได้)';
+            msgEl.style.color = 'var(--text-secondary)';
+            msgEl.textContent = 'บัญชีนี้ผูกรหัสผ่านไว้แล้ว สามารถพิมพ์รหัสผ่านใหม่ทั้งสองช่องแล้วกด "เปลี่ยนรหัสผ่าน" ได้เลย';
         } else {
             msgEl.style.display = 'none';
             msgEl.textContent = '';
@@ -4982,6 +4987,10 @@ document.getElementById('link-password-btn')?.addEventListener('click', () => {
     }
     openModal('link-password-modal');
     setTimeout(() => pwEl?.focus(), 70);
+});
+
+document.getElementById('link-pw-confirm')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('link-pw-save')?.click(); }
 });
 
 document.getElementById('link-pw-save')?.addEventListener('click', async () => {
@@ -5001,15 +5010,28 @@ document.getElementById('link-pw-save')?.addEventListener('click', async () => {
     }
     if (pw.length < 6) { setMsg('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'); return; }
     if (pw !== cf) { setMsg('รหัสผ่านทั้งสองช่องไม่ตรงกัน'); return; }
+    const hasPw = Array.isArray(curUser.providerData) && curUser.providerData.some(p => p.providerId === 'password');
     try {
-        const cred = EmailAuthProvider.credential(curUser.email, pw);
-        await linkWithCredential(curUser, cred);
-        refreshLinkPasswordButton(auth.currentUser);
-        document.getElementById('link-pw-input').value = '';
-        document.getElementById('link-pw-confirm').value = '';
-        setMsg('ผูกรหัสผ่านสำเร็จ! ตอนนี้คุณสามารถล็อกอินบนแอปหน้าจอโฮม iPhone ด้วยอีเมลและรหัสผ่านนี้ได้แล้ว', true);
+        if (hasPw) {
+            if (!updatePassword) { setMsg('ระบบเปลี่ยนรหัสผ่านยังไม่พร้อม กรุณารีเฟรชหน้าเว็บ'); return; }
+            await updatePassword(curUser, pw);
+            document.getElementById('link-pw-input').value = '';
+            document.getElementById('link-pw-confirm').value = '';
+            setMsg('เปลี่ยนรหัสผ่านใหม่เรียบร้อยแล้ว! ใช้รหัสใหม่นี้ล็อกอินบนหน้าจอโฮมได้เลย', true);
+        } else {
+            const cred = EmailAuthProvider.credential(curUser.email, pw);
+            await linkWithCredential(curUser, cred);
+            refreshLinkPasswordButton(auth.currentUser);
+            const titleEl = document.querySelector('#link-password-modal .modal-header h3');
+            const saveEl = document.getElementById('link-pw-save');
+            if (titleEl) titleEl.textContent = 'เปลี่ยนรหัสผ่าน (แอปหน้าจอโฮม)';
+            if (saveEl) saveEl.textContent = 'เปลี่ยนรหัสผ่าน';
+            document.getElementById('link-pw-input').value = '';
+            document.getElementById('link-pw-confirm').value = '';
+            setMsg('ผูกรหัสผ่านสำเร็จ! ตอนนี้คุณสามารถล็อกอินบนแอปหน้าจอโฮม iPhone ด้วยอีเมลและรหัสผ่านนี้ได้แล้ว', true);
+        }
     } catch (e) {
-        console.error('Link password error:', e);
+        console.error('Link/update password error:', e);
         setMsg(mapFirebaseAuthError(e));
     }
 });
@@ -7218,10 +7240,10 @@ if (isSandboxedIframe && window.location.protocol !== 'file:') {
     fbScript.type = 'module';
     fbScript.textContent = [
         'import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";',
-        'import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";',
+        'import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential, sendPasswordResetEmail, updatePassword } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";',
         'import { getFirestore, doc, setDoc, onSnapshot, collection, getDocs, deleteDoc, addDoc, updateDoc, serverTimestamp, query, orderBy, writeBatch, where, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";',
         'if (window.__mnAttachFirebase) {',
-        '  window.__mnAttachFirebase({ initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential, sendPasswordResetEmail, getFirestore, doc, setDoc, onSnapshot, collection, getDocs, deleteDoc, addDoc, updateDoc, serverTimestamp, query, orderBy, writeBatch, where, limit });',
+        '  window.__mnAttachFirebase({ initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential, sendPasswordResetEmail, updatePassword, getFirestore, doc, setDoc, onSnapshot, collection, getDocs, deleteDoc, addDoc, updateDoc, serverTimestamp, query, orderBy, writeBatch, where, limit });',
         '}'
     ].join('\n');
     document.head.appendChild(fbScript);
