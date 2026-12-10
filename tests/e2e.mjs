@@ -72,7 +72,7 @@ try {
     await page.fill('#new-session-room', 'CB 405');
     await page.fill('#new-session-start-part', '5');
     await page.click('#create-session-save');
-    await page.waitForSelector('#create-session-modal.hidden');
+    await page.waitForSelector('#create-session-modal', { state: 'hidden' });
 
     const sessLbl = (await page.textContent('#lbl-session')).trim();
     const partLbl = (await page.textContent('#lbl-part')).trim();
@@ -91,7 +91,7 @@ try {
     await page.waitForSelector('#edit-session-modal:not(.hidden)');
     assert((await page.inputValue('#edit-session-end-time')) === '12:00', 'Edit modal endTime mismatch');
     await page.keyboard.press('Escape');
-    await page.waitForSelector('#edit-session-modal.hidden');
+    await page.waitForSelector('#edit-session-modal', { state: 'hidden' });
   });
 
   await runCase('4. Verify History search finds room & time range', async () => {
@@ -103,7 +103,7 @@ try {
     const histText = await page.textContent('#history-list');
     assert(histText.includes('CB 405') && histText.includes('09:30–12:00 น.'), `History search failed: ${histText}`);
     await page.click('#history-modal .modal-close');
-    await page.waitForSelector('#history-modal.hidden');
+    await page.waitForSelector('#history-modal', { state: 'hidden' });
   });
 
   await runCase('5. Create Part with custom part number (ตอนที่ 9)', async () => {
@@ -113,7 +113,7 @@ try {
     await page.waitForSelector('#edit-number-modal:not(.hidden)');
     await page.fill('#edit-number-input', '9');
     await page.click('#edit-number-save');
-    await page.waitForSelector('#edit-number-modal.hidden');
+    await page.waitForSelector('#edit-number-modal', { state: 'hidden' });
     const partLbl = (await page.textContent('#lbl-part')).trim();
     assert(partLbl === 'ตอนที่ 9', `Expected ตอนที่ 9, got ${partLbl}`);
   });
@@ -177,7 +177,7 @@ try {
 
     const beforeCount = await page.locator('#participants-grid .participant-box').count();
     await page.click('#bulk-confirm');
-    await page.waitForSelector('#bulk-add-modal.hidden');
+    await page.waitForSelector('#bulk-add-modal', { state: 'hidden' });
     const afterCount = await page.locator('#participants-grid .participant-box').count();
     assert(afterCount === beforeCount + 5, `Expected ${beforeCount + 5} participants, got ${afterCount}`);
 
@@ -186,7 +186,7 @@ try {
     await page.click('#bulk-add-btn');
     await page.fill('#bulk-textarea', 'นายชลธี ยังตรง\nนายชลธี ยังตรง\nนายสมชาย ใหม่เอี่ยม');
     await page.click('#bulk-confirm');
-    await page.waitForSelector('#bulk-add-modal.hidden');
+    await page.waitForSelector('#bulk-add-modal', { state: 'hidden' });
     const afterDedupCount = await page.locator('#participants-grid .participant-box').count();
     assert(afterDedupCount === afterCount + 1, `Auto-dedup failed: expected ${afterCount + 1}, got ${afterDedupCount}`);
   });
@@ -247,7 +247,7 @@ try {
     const acText = await page.textContent('#seating-multi-ac-list');
     assert(acText.includes('นายชลธี ยังตรง'), `Seating autocomplete missing match: ${acText}`);
     await page.keyboard.press('Escape');
-    await page.waitForSelector('#seating-assign-modal.hidden');
+    await page.waitForSelector('#seating-assign-modal', { state: 'hidden' });
   });
 
   await runCase('11. Zero uncaught page errors or console errors across entire suite', async () => {
