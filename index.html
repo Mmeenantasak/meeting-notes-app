@@ -4544,9 +4544,13 @@ document.getElementById('edit-name-save').addEventListener('click', () => {
             markUnsaved('session'); debouncedSaveSession(); saveNamesToCacheBatch([newName]);
         }
     } else {
-        participants.push({id: nextId++, name: newName});
-        renderParticipants(); if (layoutModeIndex === 1) renderSeatingPanel();
-        markUnsaved('session'); debouncedSaveSession(); saveNamesToCacheBatch([newName]);
+        const cleanAdd = newName.replace(/\s+/g, ' ').trim();
+        const exists = participants.some(x => x.name.replace(/\s+/g, ' ').trim().toLowerCase() === cleanAdd.toLowerCase());
+        if (!exists) {
+            participants.push({id: nextId++, name: cleanAdd});
+            renderParticipants(); if (layoutModeIndex === 1) renderSeatingPanel();
+            markUnsaved('session'); debouncedSaveSession(); saveNamesToCacheBatch([cleanAdd]);
+        }
     }
     closeModal('edit-name-modal');
 });
@@ -5044,10 +5048,13 @@ document.getElementById('ai-extract-btn')?.addEventListener('click', async () =>
             setExtractStatus('ไม่พบรายชื่อบุคคลในข้อความหรือรูปภาพนี้', true);
             return;
         }
-        _extractPreviewItems = names.map(name => ({ name, checked: true }));
+        const existingSet = new Set(participants.map(p => p.name.replace(/\s+/g, ' ').trim().toLowerCase()));
+        _extractPreviewItems = names.map(name => ({ name, checked: !existingSet.has(name.replace(/\s+/g, ' ').trim().toLowerCase()) }));
         _extractDroppedLines = [];
         renderExtractPreview();
-        setExtractStatus(`✅ AI สกัดรายชื่อได้ ${names.length} คน — ตรวจดู/แก้คำผิดด้านล่างแล้วกดปุ่มเพิ่มได้เลย`);
+        const newCnt = _extractPreviewItems.filter(it => it.checked).length;
+        const dupCnt = _extractPreviewItems.length - newCnt;
+        setExtractStatus(`✅ AI สกัดได้ ${names.length} คน (${dupCnt ? `ชื่อใหม่ ${newCnt} · มีในห้องแล้ว ${dupCnt}` : 'ชื่อใหม่ทั้งหมด'}) — ตรวจดูแล้วกดเพิ่มได้เลย`);
     } catch (err) {
         console.error('Gemini extract error:', err);
         setExtractStatus(`AI สกัดชื่อไม่สำเร็จ: ${err.message || 'ตรวจสอบ API Key หรือการเชื่อมต่อเน็ต'}`, true, true);
@@ -5063,11 +5070,14 @@ document.getElementById('offline-extract-btn')?.addEventListener('click', () => 
         return;
     }
     const { names, dropped } = extractNamesOffline(rawText);
-    _extractPreviewItems = names.map(name => ({ name, checked: true }));
+    const existingSet = new Set(participants.map(p => p.name.replace(/\s+/g, ' ').trim().toLowerCase()));
+    _extractPreviewItems = names.map(name => ({ name, checked: !existingSet.has(name.replace(/\s+/g, ' ').trim().toLowerCase()) }));
     _extractDroppedLines = dropped;
     renderExtractPreview();
     if (names.length) {
-        setExtractStatus(`⚡ คัดชื่อแบบออฟไลน์ได้ ${names.length} คน (คัดออก ${dropped.length} บรรทัด)`);
+        const newCnt = _extractPreviewItems.filter(it => it.checked).length;
+        const dupCnt = _extractPreviewItems.length - newCnt;
+        setExtractStatus(`⚡ คัดชื่อแบบออฟไลน์ได้ ${names.length} คน (${dupCnt ? `ชื่อใหม่ ${newCnt} · มีในห้องแล้ว ${dupCnt}` : 'ชื่อใหม่ทั้งหมด'} · คัดออก ${dropped.length} บรรทัด)`);
     } else {
         setExtractStatus(`ไม่พบชื่อที่ตรงรูปแบบคำนำหน้า (ดูใน "บรรทัดที่คัดออก" หรือใช้ ✨ AI สกัดชื่อ)`, true);
     }
@@ -5087,20 +5097,31 @@ document.getElementById('extract-clear-preview-btn')?.addEventListener('click', 
 
 document.getElementById('bulk-confirm').addEventListener('click', async () => {
     const previewOpen = document.getElementById('extract-preview-box')?.classList.contains('visible');
-    const names = previewOpen
-        ? _extractPreviewItems.filter(it => it.checked).map(it => it.name.trim()).filter(Boolean)
-        : document.getElementById('bulk-textarea').value.split('\n').map(n => n.trim()).filter(Boolean);
-    if (!names.length) { toast('กรุณาใส่รายชื่ออย่างน้อย 1 ชื่อ', 'info'); return; }
-    names.forEach(n => participants.push({id: nextId++, name: n}));
-    renderParticipants();
-    if (layoutModeIndex === 1) renderSeatingPanel();
-    markUnsaved('session');
-    debouncedSaveSession();
+    const rawNames = previewOpen
+        ? _extractPreviewItems.filter(it => it.checked).map(it => it.name.replace(/\s+/g, ' ').trim()).filter(Boolean)
+        : document.getElementById('bulk-textarea').value.split('\n').map(n => n.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (!rawNames.length) { toast('กรุณาใส่รายชื่ออย่างน้อย 1 ชื่อ', 'info'); return; }
+    const seen = new Set(participants.map(p => p.name.replace(/\s+/g, ' ').trim().toLowerCase()));
+    const uniqueNames = [];
+    rawNames.forEach(n => {
+        const k = n.toLowerCase();
+        if (!seen.has(k)) {
+            seen.add(k);
+            uniqueNames.push(n);
+        }
+    });
+    if (uniqueNames.length) {
+        uniqueNames.forEach(n => participants.push({id: nextId++, name: n}));
+        renderParticipants();
+        if (layoutModeIndex === 1) renderSeatingPanel();
+        markUnsaved('session');
+        debouncedSaveSession();
+    }
     clearAttachedAiImage();
     clearExtractPreview();
     closeModal('bulk-add-modal');
-    toast(`เพิ่มรายชื่อ ${names.length} คนเรียบร้อยแล้ว`, 'success');
-    await saveNamesToCacheBatch(names);
+    toast(`เพิ่มรายชื่อ ${uniqueNames.length} คนเรียบร้อยแล้ว`, 'success');
+    await saveNamesToCacheBatch(uniqueNames);
 });
 
 // ── Batched Save Names to People Cache (Firestore writeBatch / Local) ──
@@ -5258,17 +5279,21 @@ document.getElementById('excel-input').addEventListener('change', e => {
             const wb = XLSX.read(new Uint8Array(ev.target.result), {type: 'array'});
             const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1});
             const importedNames = [];
+            const seenExcel = new Set(participants.map(p => p.name.replace(/\s+/g, ' ').trim().toLowerCase()));
             rows.slice(0, 500).forEach(row => {
                 if (Array.isArray(row) && row.length && row[0] !== undefined && row[0] !== null) {
-                    const nm = String(row[0]).trim();
-                    if (nm) {
+                    const nm = String(row[0]).replace(/\s+/g, ' ').trim();
+                    const k = nm.toLowerCase();
+                    if (nm && !seenExcel.has(k)) {
+                        seenExcel.add(k);
                         participants.push({id: nextId++, name: nm});
                         importedNames.push(nm);
                     }
                 }
             });
             if (importedNames.length) {
-                renderParticipants(); markUnsaved('session'); debouncedSaveSession();
+                renderParticipants(); if (layoutModeIndex === 1) renderSeatingPanel();
+                markUnsaved('session'); debouncedSaveSession();
                 toast(`นำเข้า ${importedNames.length} รายชื่อสำเร็จ`, 'success');
                 await saveNamesToCacheBatch(importedNames);
             } else {
