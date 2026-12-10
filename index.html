@@ -4586,13 +4586,14 @@ function buildExportMetaAndFilename() {
     const dateIso = formatLocalDateISO(dateObj);
     const dateTh = dateObj.toLocaleDateString('th-TH', {day: 'numeric', month: 'long', year: 'numeric'});
 
-    const safeSlug = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_').trim();
+    const safeName = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
+    const thShortMonths = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    const thShortDate = `${dateObj.getDate()} ${thShortMonths[dateObj.getMonth()]}${String((dateObj.getFullYear() + 543) % 100).padStart(2, '0')}`;
     const nameParts = [];
-    if (curComm?.shortName) nameParts.push(safeSlug(curComm.shortName));
-    if (curSess?.sessionNumber) nameParts.push(`ครั้งที่${curSess.sessionNumber}`);
-    if (curPart?.partNumber) nameParts.push(`ตอนที่${curPart.partNumber}`);
-    nameParts.push(dateIso);
-    const filename = `${nameParts.filter(Boolean).join('_') || ('meeting-notes-' + dateIso)}.doc`;
+    if (curComm?.shortName) nameParts.push(safeName(curComm.shortName));
+    nameParts.push(thShortDate);
+    if (curPart?.partNumber) nameParts.push(`ตอนที่ ${curPart.partNumber}`);
+    const filename = `${nameParts.filter(Boolean).join(' ') || ('บันทึกการประชุม ' + thShortDate)}.doc`;
 
     const headerLines = [];
     if (curComm) headerLines.push(curComm.fullName || curComm.shortName);
