@@ -773,6 +773,7 @@
             font-size: calc(17px * var(--text-scale)) !important;
             font-weight: 400;
             line-height: 1.7;
+            letter-spacing: 0 !important;
             text-rendering: optimizeSpeed;
             font-kerning: none;
             font-variant-ligatures: none;
@@ -787,6 +788,39 @@
             overscroll-behavior: contain;
             touch-action: pan-y;
             -webkit-overflow-scrolling: touch;
+        }
+
+        /* ── iPhone Ultra-Fast Lite Mode (auto on iPhone only; 100% opaque CoreAnimation layer + native system font in editor + zero transitions) ── */
+        body.ios-iphone-lite,
+        body.ios-iphone-lite #app-container {
+            background-image: none !important;
+        }
+        body.ios-iphone-lite *,
+        body.ios-iphone-lite *::before,
+        body.ios-iphone-lite *::after {
+            transition: none !important;
+        }
+        body.ios-iphone-lite #participants-card,
+        body.ios-iphone-lite #textarea-card,
+        body.ios-iphone-lite #seating-panel {
+            background: var(--bg-overlay-solid) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: none !important;
+            border-radius: 10px;
+        }
+        body.ios-iphone-lite #textarea-card {
+            contain: layout style;
+        }
+        body.ios-iphone-lite #transcript-textarea {
+            font-family: -apple-system, 'Thonburi', sans-serif !important;
+            background-color: var(--bg-overlay-solid) !important;
+            letter-spacing: 0 !important;
+            line-height: 1.5;
+        }
+        body.ios-iphone-lite .participant-box:active,
+        body.ios-iphone-lite .seat-card:active {
+            transform: none !important;
         }
 
         /* Save Status inside Header (locked min-width so adjacent buttons never jiggle) */
@@ -2332,6 +2366,10 @@
                 <button class="btn-secondary" id="ratio-toggle" type="button" style="font-size:0.8rem;padding:0.3rem 0.65rem;">AUTO</button>
             </div>
         </div>
+        <div class="menu-row">
+            <span title="ใช้พื้นหลังทึบ ฟอนต์ระบบในช่องพิมพ์ และพับบรรทัดเก่าเร็วขึ้น (เปิดอัตโนมัติเฉพาะบน iPhone)">โหมดพิมพ์ลื่น (iPhone)</span>
+            <button class="btn-secondary" id="iphone-lite-toggle" type="button" style="font-size:0.8rem;padding:0.3rem 0.65rem;">ปิด</button>
+        </div>
         <div style="margin-top:0.5rem;">
             <div class="menu-label">ขนาดตัวอักษร</div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
@@ -3053,11 +3091,45 @@ function countNewlinesFast(str) {
     return count;
 }
 
+// ── iPhone-Specific Ultra-Fast Lite Mode (auto-enabled on iPhone/iPod ONLY; zero impact on Desktop/iPad/Android) ──
+const IS_IPHONE_DEVICE = /iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+let isIPhoneLiteMode = (() => {
+    const saved = safeStorage.getItem('mn_iphone_lite');
+    if (saved === '1') return true;
+    if (saved === '0') return false;
+    return IS_IPHONE_DEVICE;
+})();
+
+function applyIPhoneLiteMode(enabled, persist = false) {
+    isIPhoneLiteMode = Boolean(enabled);
+    document.body.classList.toggle('ios-iphone-lite', isIPhoneLiteMode);
+    if (persist) safeStorage.setItem('mn_iphone_lite', isIPhoneLiteMode ? '1' : '0');
+    const btn = document.getElementById('iphone-lite-toggle');
+    if (btn) {
+        btn.textContent = isIPhoneLiteMode ? 'เปิด' : 'ปิด';
+        btn.classList.toggle('active', isIPhoneLiteMode);
+    }
+    if (isIPhoneLiteMode && !_userExpandedFullTranscript) {
+        foldOldTranscriptLines({ preserveCaret: false });
+    } else {
+        updateTranscriptFoldBarUI();
+    }
+}
+
+document.getElementById('iphone-lite-toggle')?.addEventListener('click', () => {
+    applyIPhoneLiteMode(!isIPhoneLiteMode, true);
+});
+applyIPhoneLiteMode(isIPhoneLiteMode, false);
+
 function getTranscriptFoldLimits() {
+    if (isIPhoneLiteMode) {
+        // Keep only ~2-4 lines live in textarea on iPhone so CoreText Thai shaping stays instant
+        return { trigger: 380, keep: 180, minCut: 16 };
+    }
     const isCompactDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || window.innerWidth <= 1024;
     return isCompactDevice
-        ? { trigger: 2400, keep: 1200 }
-        : { trigger: 12000, keep: 5000 };
+        ? { trigger: 2400, keep: 1200, minCut: 80 }
+        : { trigger: 12000, keep: 5000, minCut: 80 };
 }
 
 function getFullTranscriptText() {
@@ -3097,15 +3169,15 @@ function foldOldTranscriptLines(opts = {}) {
     const taEl = document.getElementById('transcript-textarea');
     if (!taEl) return false;
     const val = taEl.value;
-    const { trigger, keep } = getTranscriptFoldLimits();
+    const { trigger, keep, minCut = 80 } = getTranscriptFoldLimits();
     if (val.length < trigger) return false;
 
     const searchFrom = Math.max(0, val.length - keep);
     let splitIdx = val.lastIndexOf('\n', searchFrom);
-    if (splitIdx < 80) {
+    if (splitIdx < minCut) {
         splitIdx = val.indexOf('\n', Math.min(searchFrom, Math.floor(val.length * 0.55)));
     }
-    if (splitIdx <= 0 || splitIdx >= val.length - 1) return false;
+    if (splitIdx < 0 || splitIdx >= val.length - 1) return false;
 
     const cutPos = splitIdx + 1; // Keep '\n' at the end of archived prefix for byte-for-byte losslessness
     const chunkToArchive = val.slice(0, cutPos);
@@ -3158,12 +3230,12 @@ function setFullTranscriptText(fullText, opts = {}) {
     setInterimPreviewBar('');
     if (!taEl) return;
 
-    const { trigger, keep } = getTranscriptFoldLimits();
+    const { trigger, keep, minCut = 80 } = getTranscriptFoldLimits();
     if (autoFold && !_userExpandedFullTranscript && clean.length >= trigger) {
         const searchFrom = Math.max(0, clean.length - keep);
         let splitIdx = clean.lastIndexOf('\n', searchFrom);
-        if (splitIdx < 80) splitIdx = clean.indexOf('\n', Math.floor(clean.length * 0.55));
-        if (splitIdx > 0 && splitIdx < clean.length - 1) {
+        if (splitIdx < minCut) splitIdx = clean.indexOf('\n', Math.floor(clean.length * 0.55));
+        if (splitIdx >= 0 && splitIdx < clean.length - 1) {
             const cutPos = splitIdx + 1;
             archivedTranscriptPrefix = clean.slice(0, cutPos);
             _archivedLineCount = countNewlinesFast(archivedTranscriptPrefix);
@@ -5175,18 +5247,37 @@ document.getElementById('delete-cards-btn').addEventListener('click', () => {
     syncCardActionModesUI();
 });
 
-// ── Textarea Events (O(1) keystroke path — zero synchronous storage I/O while typing) ──
+// ── Textarea Events (ZERO ta.value DOM reads on normal typing/Backspace for instant iPhone response) ──
 const ta = document.getElementById('transcript-textarea');
+let _lastKeystrokeScheduleTs = 0;
 ta.addEventListener('compositionstart', () => { _isTaComposing = true; });
 ta.addEventListener('compositionend', () => { _isTaComposing = false; });
-ta.addEventListener('input', () => {
-    markUnsaved();
-    debouncedSavePart();
-    // Safe newline-boundary auto-fold ONLY when caret is at the very end and not composing
-    if (!_isTaComposing && !_userExpandedFullTranscript) {
+ta.addEventListener('input', (e) => {
+    partEditVersion++;
+    const now = Date.now();
+    if (!hasUnsavedChanges) {
+        hasUnsavedChanges = true;
+        if (!currentPartId) {
+            setSaveState('draft');
+        } else {
+            setSaveState((!isOffline && !navigator.onLine) ? 'local-queued' : 'unsaved');
+        }
+        _lastKeystrokeScheduleTs = now;
+        debouncedWritePartShadow();
+        debouncedSavePart();
+    } else if (now - _lastKeystrokeScheduleTs >= 350) {
+        // Throttle timer resets during rapid typing/backspacing to keep keystroke handler O(1)
+        _lastKeystrokeScheduleTs = now;
+        debouncedWritePartShadow();
+        debouncedSavePart();
+    }
+
+    // Only inspect ta.value for newline-boundary auto-fold when user hits Return/Enter (never on normal chars or Backspace!)
+    const isNewline = Boolean(e && (e.inputType === 'insertLineBreak' || e.data === '\n'));
+    if (isNewline && !_isTaComposing && !_userExpandedFullTranscript) {
         const len = ta.value.length;
         const { trigger } = getTranscriptFoldLimits();
-        if (len >= trigger && ta.selectionStart === len && ta.selectionEnd === len && ta.value.charCodeAt(len - 1) === 10) {
+        if (len >= trigger && ta.selectionStart === len && ta.selectionEnd === len) {
             foldOldTranscriptLines({ preserveCaret: true });
             scheduleScrollEditorToBottom();
         }
@@ -5194,7 +5285,10 @@ ta.addEventListener('input', () => {
 }, {passive: true});
 ta.addEventListener('blur', () => {
     if (!_userExpandedFullTranscript) foldOldTranscriptLines({ preserveCaret: false });
-    if (hasUnsavedChanges) debouncedWritePartShadow.flush();
+    if (hasUnsavedChanges) {
+        debouncedWritePartShadow.flush();
+        debouncedSavePart();
+    }
 });
 
 // ── Quick Action Buttons & Menu Tools ──
@@ -8520,6 +8614,8 @@ function scrollEditorToBottom(moveCaretToEnd = false) {
     ed.scrollTop = ed.scrollHeight;
 }
 
+const _appContainerEl = document.getElementById('app-container');
+
 function updateAppViewport() {
     const vv = window.visualViewport;
     if (!vv) return;
@@ -8527,9 +8623,13 @@ function updateAppViewport() {
     const offsetTop = Math.max(0, Math.round(vv.offsetTop));
     const isKbOpen = (window.innerHeight - h) > 120 || (window.innerWidth <= 500 && h < 480);
 
+    // Apply directly on #app-container instead of :root CSS vars (avoids full-document style recalc in WebKit!)
     if (Math.abs(h - _lastVvH) >= 2) {
         _lastVvH = h;
-        document.documentElement.style.setProperty('--app-vh', h + 'px');
+        if (_appContainerEl) {
+            _appContainerEl.style.height = h + 'px';
+            _appContainerEl.style.maxHeight = h + 'px';
+        }
     }
 
     if (isKbOpen !== _lastKbOpen) {
@@ -8538,7 +8638,7 @@ function updateAppViewport() {
         if (isKbOpen) {
             enterKeyboardSplitMode();
             if (document.activeElement === document.getElementById('transcript-textarea')) {
-                requestAnimationFrame(() => scrollEditorToBottom(false));
+                scheduleScrollEditorToBottom();
             }
         } else {
             clearKeyboardInlineSplits();
@@ -8548,12 +8648,12 @@ function updateAppViewport() {
     if (isKbOpen) {
         if (Math.abs(offsetTop - _lastVvTop) >= 2) {
             _lastVvTop = offsetTop;
-            document.documentElement.style.setProperty('--app-top', offsetTop + 'px');
+            if (_appContainerEl) _appContainerEl.style.top = offsetTop + 'px';
         }
     } else {
         if (_lastVvTop !== 0) {
             _lastVvTop = 0;
-            document.documentElement.style.setProperty('--app-top', '0px');
+            if (_appContainerEl) _appContainerEl.style.top = '0px';
         }
         if (window.scrollY > 0 || offsetTop > 0) {
             window.scrollTo(0, 0);
@@ -8562,6 +8662,14 @@ function updateAppViewport() {
 }
 
 function scheduleViewportUpdate() {
+    const vv = window.visualViewport;
+    if (vv) {
+        const h = Math.round(vv.height);
+        const top = Math.max(0, Math.round(vv.offsetTop));
+        if (Math.abs(h - _lastVvH) < 2 && Math.abs(top - _lastVvTop) < 2 && _lastVvH !== -1) {
+            return; // Zero-work fast bailout during typing/scrolling inside textarea
+        }
+    }
     if (_vvRaf !== null) return;
     _vvRaf = requestAnimationFrame(() => {
         _vvRaf = null;
@@ -8597,6 +8705,8 @@ window.__mnPerfApi = {
     getFullText: getFullTranscriptText,
     setFullText: setFullTranscriptText,
     isFolded: () => Boolean(archivedTranscriptPrefix),
+    isIPhoneLite: () => isIPhoneLiteMode,
+    setIPhoneLite: (v) => applyIPhoneLiteMode(v, false),
     getActiveLen: () => (ta ? ta.value.length : 0),
     getArchivedLen: () => archivedTranscriptPrefix.length,
     getArchivedLines: () => _archivedLineCount,
@@ -8627,7 +8737,7 @@ if (isIOS) {
             if (!document.activeElement || !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
                 window.scrollTo(0, 0);
                 _lastVvTop = 0;
-                document.documentElement.style.setProperty('--app-top', '0px');
+                if (_appContainerEl) _appContainerEl.style.top = '0px';
                 updateAppViewport();
             }
         }, 80);

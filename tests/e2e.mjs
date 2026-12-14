@@ -380,7 +380,120 @@ try {
     console.log(`      ↳ 4x-CPU Metrics (26k+ Thai chars): interim avg=${interimStats.avg.toFixed(2)}ms, speaker+final avg=${speakerStats.avg.toFixed(2)}ms, typing=${typingAvgMs.toFixed(2)}ms/char, live-box=${speakerStats.activeLen} chars`);
   });
 
-  await runCase('13. Zero uncaught page errors or console errors across entire suite', async () => {
+  await runCase('13. Dedicated iPhone 11 UA Context: Auto Lite Mode, 1.6k-char micro-fold, 4x-CPU typing & Backspace', async () => {
+    // Confirm desktop/non-iPhone context did NOT auto-enable iPhone Lite Mode
+    const desktopLite = await page.evaluate(() => document.body.classList.contains('ios-iphone-lite'));
+    assert(!desktopLite, 'Desktop context should NOT have ios-iphone-lite enabled by default');
+
+    const ipCtx = await browser.newContext({
+      viewport: { width: 414, height: 896 },
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1',
+      hasTouch: true,
+      isMobile: true
+    });
+    const ipPage = await ipCtx.newPage();
+    const ipErrors = [];
+    ipPage.on('pageerror', err => ipErrors.push(err.message));
+
+    await ipPage.route('https://www.gstatic.com/**', route => route.abort());
+    await ipPage.route('https://fonts.googleapis.com/**', route => route.abort());
+    await ipPage.route('https://fonts.gstatic.com/**', route => route.abort());
+    await ipPage.route('https://cdnjs.cloudflare.com/**', route => route.abort());
+
+    try {
+      await ipPage.goto(TEST_URL, { waitUntil: 'domcontentloaded' });
+      await ipPage.click('#login-guest-btn');
+      await ipPage.waitForSelector('#app-container', { state: 'visible' });
+
+      const styleCheck = await ipPage.evaluate(() => {
+        const taEl = document.getElementById('transcript-textarea');
+        const cs = getComputedStyle(taEl);
+        return {
+          hasLiteClass: document.body.classList.contains('ios-iphone-lite'),
+          isLiteApi: window.__mnPerfApi.isIPhoneLite(),
+          letterSpacing: cs.letterSpacing,
+          fontFamily: cs.fontFamily,
+          bg: cs.backgroundColor
+        };
+      });
+      assert(styleCheck.hasLiteClass && styleCheck.isLiteApi, 'iPhone UA did not auto-enable ios-iphone-lite');
+      assert(styleCheck.letterSpacing === '0px' || styleCheck.letterSpacing === 'normal', `Expected 0px letter-spacing, got ${styleCheck.letterSpacing}`);
+      assert(!styleCheck.bg.includes('rgba(') || styleCheck.bg.endsWith(', 1)'), `iPhone Lite textarea should have opaque bg, got ${styleCheck.bg}`);
+
+      // Load realistic ~1,600-char real parliamentary transcript (exact scale user reported)
+      const real1600 = [
+        'นายคณิศร์ พึ่งกล่อม  :  ก็คือประตูบ้านก็คือทางเข้าแล้วก็ประตูที่ส่งออกซึ่งภายในการดำเนินการเข้ามาเนี่ยถ้า',
+        'ประธาน  :  ต่างประเทศ',
+        'นายจักรกริช เรื่องขจร  :  ทบทวนแล้วรึเปล่าก็ไม่ชัดเจนว่าไม่มีกลไกกระทบทุกอย่างก็ขึ้นอยู่กับพัฒนาการ ฝ่ายสารที่เป็นพชนเพราะว่าจาก',
+        'ประธาน  :  ',
+        'นายสุทัศน์ มีศิริ  :  ประมวลผลสหรัฐอเมริกา สหรัฐกำหนดขั้นตอนยังไงของเขาก็แล้วแต่ว่าชิปตัวนี้ส่งออกหรือไม่ส่งออกมีมาตรการอะไรยังไงเสร็จเรียบร้อยครับเป็นกำหนดการ',
+        'ประธาน  :  คือเข้าใจว่าตอนนี้ประเทศเราในทางรัฐบาลนำโดยท่านเอกนิติก็จะมีดาต้าเซ็นเตอร์นะคะที่อาจจะมี',
+        'นายศุภรัฒศ์ ศิวะเพ็ชรานาถ สิงหรา ณ อยุทธยา  :  300 เมกะวัตต์',
+        'ประธาน  :  ',
+        'นางสาวปิยชาติ สอทิพย์  :  สนับสนุน การตรวจสอบไปตลอดห่วงโซ่ธุรกิจเลยนะคะไม่ได้แค่จำกัดแค่',
+        'พลวัต จันท์นิยม  :  ',
+        'นางจันทมาส รัตนเสรี  :  การควบคุมชิปตัวกระทบกับผู้ประกอบการในอุตสาหกรรมอื่นๆน่ะค่ะคือเราก็จะสอดคล้องกับที่สำนักงานตำรวจแห่งชาติบอกอะค่ะว่าจะต้องมีตัวกฎหมายที่จะทำให้เรา',
+        'นางขวัญนภา ผิวนิล  :  ก็อาจจะเสนออย่างนี้ดีไหมคะเพื่อจะเป็นการหาทางออกจากที่เมื่อกี๊ท่านกรรมาธิการได้มีการเสนอแล้วก็ผู้แทนต่างๆด้วยค่ะเพราะ',
+        'ประธาน  :  ',
+        'นายเมธพลนันทน์ อธิเมธพัฒน์  :  ยื่นเป็นคาบหารือไหม ยัง',
+        'เจ้าหน้าที่ฝ่ายเลขานุการ  :  ',
+        'นายจักรกริช เรื่องขจร  :  คงต้องเริ่มจากคำว่ากลไกมีในแง่ควบคุมแต่ว่าเพื่อให้ได้ผลเร็วระยะสั้นไม่ว่าจะเป็น',
+        'ประธาน  :  จะมีชี้แจงเพิ่มเติมมั้ยคะหรือว่าท่านไหนจะมีคำถามเพิ่มเติมมั้ยคะ',
+        'พล.ต.ต.นิเวศน์ อาภาวศิน  :  อำนาจตามกฎหมายคือกระทรวงพาณิชย์และกระทรวงพาณิชย์ควรจะต้องเป็นเจ้าภาพเพราะเป็นคนออกเพราะฉะนั้น',
+        'เจ้าหน้าที่ฝ่ายเลขานุการ  :  ฉบับเห็นชอบ'
+      ].join('\n');
+
+      await ipPage.evaluate((txt) => window.__mnPerfApi.setFullText(txt), real1600);
+      await ipPage.waitForSelector('#transcript-fold-bar.visible');
+      const foldCheck = await ipPage.evaluate(() => ({
+        isFolded: window.__mnPerfApi.isFolded(),
+        activeLen: window.__mnPerfApi.getActiveLen(),
+        fullText: window.__mnPerfApi.getFullText()
+      }));
+      assert(foldCheck.isFolded, '1,600-char text MUST micro-fold on iPhone Lite Mode!');
+      assert(foldCheck.activeLen <= 400, `Expected iPhone active box <= 400 chars, got ${foldCheck.activeLen}`);
+      assert(foldCheck.fullText === real1600, '1,600-char micro-fold lost characters!');
+
+      // 4x CPU throttle test: rapid typing + rapid Backspace
+      const ipCdp = await ipCtx.newCDPSession(ipPage);
+      await ipCdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      let typeMsPerKey = 0, bsMsPerKey = 0;
+      try {
+        await ipPage.focus('#transcript-textarea');
+        const addStr = ' เพิ่มเติมรายละเอียดมติที่ประชุม';
+        const t1 = Date.now();
+        await ipPage.keyboard.type(addStr, { delay: 0 });
+        typeMsPerKey = (Date.now() - t1) / addStr.length;
+
+        const t2 = Date.now();
+        for (let i = 0; i < 12; i++) await ipPage.keyboard.press('Backspace');
+        bsMsPerKey = (Date.now() - t2) / 12;
+
+        const afterEdit = await ipPage.evaluate(() => window.__mnPerfApi.getFullText());
+        assert(afterEdit === real1600 + addStr.slice(0, -12), `Typing/Backspace mismatch on iPhone: ended with ${JSON.stringify(afterEdit.slice(-30))}`);
+        assert(typeMsPerKey < 40, `iPhone typing too slow: ${typeMsPerKey.toFixed(1)}ms/key`);
+        assert(bsMsPerKey < 40, `iPhone Backspace too slow: ${bsMsPerKey.toFixed(1)}ms/key`);
+      } finally {
+        await ipCdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+        await ipCdp.detach();
+      }
+
+      // Toggle iPhone Lite Mode OFF and back ON in menu
+      await ipPage.click('#hamburger-btn');
+      await ipPage.waitForSelector('#hamburger-menu.open');
+      await ipPage.click('#iphone-lite-toggle');
+      assert(await ipPage.evaluate(() => !document.body.classList.contains('ios-iphone-lite')), 'Failed to toggle Lite Mode OFF');
+      await ipPage.click('#iphone-lite-toggle');
+      assert(await ipPage.evaluate(() => document.body.classList.contains('ios-iphone-lite')), 'Failed to toggle Lite Mode back ON');
+      assert(ipErrors.length === 0, `iPhone context had page errors: ${ipErrors.join(' | ')}`);
+
+      console.log(`      ↳ iPhone 11 UA 4x-CPU (1.6k real sample): active-box=${foldCheck.activeLen} chars, type=${typeMsPerKey.toFixed(2)}ms/key, backspace=${bsMsPerKey.toFixed(2)}ms/key`);
+    } finally {
+      await ipCtx.close();
+    }
+  });
+
+  await runCase('14. Zero uncaught page errors or console errors across entire suite', async () => {
     assert(pageErrors.length === 0, `Page errors occurred: ${pageErrors.join(' | ')}`);
     assert(consoleErrors.length === 0, `Console errors occurred: ${consoleErrors.join(' | ')}`);
   });
