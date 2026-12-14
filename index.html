@@ -466,6 +466,7 @@
             border-radius: 16px;
             padding: 0.75rem;
             display: flex;
+            contain: layout style;
             flex-direction: column;
             gap: 0.6rem;
             flex: 1;
@@ -597,6 +598,7 @@
             display: flex;
             flex-direction: column;
             min-height: 0;
+            contain: layout style;
         }
         #textarea-card {
             background: var(--bg-panel);
@@ -608,6 +610,7 @@
             overflow: hidden;
             min-height: 0;
             position: relative;
+            contain: strict;
         }
 
         /* Pinned Header Action Buttons (locked widths so buttons never shift on click) */
@@ -661,16 +664,77 @@
         }
         .mic-source-badge.visible { display: inline-flex; }
 
-        /* Dictation Button styles */
+        /* Dictation Button styles (GPU-only opacity pulse, zero box-shadow main-thread repaint) */
         #auto-voice-btn.listening {
-            animation: pulse-border 1.5s infinite;
-            border-color: var(--text-primary);
+            border-color: var(--accent-border);
             background: var(--accent-bg);
         }
-        @keyframes pulse-border {
-            0% { box-shadow: 0 0 0 0 rgba(120, 113, 108, 0.4); }
-            70% { box-shadow: 0 0 0 6px rgba(120, 113, 108, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(120, 113, 108, 0); }
+        #auto-voice-btn.listening svg {
+            animation: pulse-mic-opacity 1.4s ease-in-out infinite;
+            will-change: opacity;
+        }
+        @keyframes pulse-mic-opacity {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        /* Long-Text Smooth Typing Fold Bar & Live Dictation Interim Strip */
+        #transcript-fold-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.34rem 0.75rem;
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+            contain: layout style;
+        }
+        #transcript-fold-bar.visible { display: flex; }
+        #transcript-fold-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #transcript-fold-toggle-btn {
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid var(--accent-border);
+            background: var(--bg-panel-solid);
+            color: var(--text-primary);
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        #interim-preview-bar {
+            display: none;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.32rem 0.85rem;
+            background: var(--bg-subtle);
+            border-top: 1px solid var(--border-color);
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 0;
+            contain: layout style paint;
+        }
+        #interim-preview-bar.visible { display: flex; }
+        #interim-preview-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--text-primary);
         }
 
         /* Unselected Session Notice Banner */
@@ -711,6 +775,9 @@
             line-height: 1.7;
             text-rendering: optimizeSpeed;
             font-kerning: none;
+            font-variant-ligatures: none;
+            font-feature-settings: "liga" 0, "clig" 0;
+            transition: none !important;
             background: transparent !important;
             color: var(--text-primary) !important;
             border: none;
@@ -820,6 +887,7 @@
             padding: 0.6rem 0.75rem;
             background: var(--bg-panel);
             border: 1px solid var(--border-color);
+            contain: layout style;
             border-radius: 16px;
             overflow: hidden;
             flex-shrink: 0;
@@ -1997,6 +2065,18 @@
                 flex: 1 1 auto;
                 min-height: 52px;
             }
+            body.keyboard-open #transcript-fold-bar {
+                padding: 0.14rem 0.55rem;
+                font-size: 0.68rem;
+            }
+            body.keyboard-open #transcript-fold-toggle-btn {
+                padding: 0.1rem 0.45rem;
+                font-size: 0.66rem;
+            }
+            body.keyboard-open #interim-preview-bar {
+                padding: 0.16rem 0.6rem;
+                font-size: 0.72rem;
+            }
             body.keyboard-open #transcript-textarea {
                 padding: 0.4rem 0.7rem 0.55rem;
                 line-height: 1.45;
@@ -2170,7 +2250,22 @@
                     <button id="banner-select-committee-btn" type="button">เลือกคณะ ▾</button>
                 </div>
 
-                <textarea id="transcript-textarea" name="transcript_body" aria-label="บันทึกการประชุม" placeholder="แตะเลือกผู้พูดด้านบน หรือพิมพ์บันทึกการประชุมที่นี่..." spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" inputmode="text" data-gramm="false"></textarea>
+                <!-- Smooth Long-Text Fold Bar (auto-hides older lines above during long meetings on mobile/iPhone) -->
+                <div id="transcript-fold-bar" aria-live="polite">
+                    <span id="transcript-fold-info">
+                        <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9h16.5m-16.5 6.75h16.5"/></svg>
+                        <span id="transcript-fold-label"></span>
+                    </span>
+                    <button id="transcript-fold-toggle-btn" type="button">แสดงทั้งหมด</button>
+                </div>
+
+                <textarea id="transcript-textarea" name="transcript_body" aria-label="บันทึกการประชุม" placeholder="แตะเลือกผู้พูดด้านบน หรือพิมพ์บันทึกการประชุมที่นี่..." spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" inputmode="text" translate="no" data-gramm="false"></textarea>
+
+                <!-- Live Dictation Interim Strip (zero mutation to textarea while speaking) -->
+                <div id="interim-preview-bar" aria-live="polite">
+                    <span class="status-dot live"></span>
+                    <span id="interim-preview-text"></span>
+                </div>
             </div>
         </div>
     </main>
@@ -2935,10 +3030,200 @@ function parseLocalDateInput(yyyyMmDd) {
 
 function stripInterimPreview(str) {
     if (!str) return '';
-    return String(str)
+    const s = String(str);
+    if (s.indexOf('*(กำลังพูด...') === -1) return s;
+    return s
         .replace(/\u200B\*\(กำลังพูด\.\.\.[^\n]*$/, '')
         .replace(/ ?\*\(กำลังพูด\.\.\.[^\n]*$/, '');
 }
+
+// ── Long-Text Smooth Typing Engine (O(1) Active Windowing for iPhone / Mobile WebKit) ──
+let archivedTranscriptPrefix = ''; // Always '' or ends with '\n' so archived + active is 100% lossless
+let _archivedLineCount = 0;
+let _userExpandedFullTranscript = false;
+let _isTaComposing = false;
+let partEditVersion = 0;
+let lastShadowedVersion = -1;
+let lastShadowedPartId = null;
+
+function countNewlinesFast(str) {
+    let count = 0;
+    let idx = -1;
+    while ((idx = str.indexOf('\n', idx + 1)) !== -1) count++;
+    return count;
+}
+
+function getTranscriptFoldLimits() {
+    const isCompactDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || window.innerWidth <= 1024;
+    return isCompactDevice
+        ? { trigger: 2400, keep: 1200 }
+        : { trigger: 12000, keep: 5000 };
+}
+
+function getFullTranscriptText() {
+    const taEl = document.getElementById('transcript-textarea');
+    const active = taEl ? stripInterimPreview(taEl.value) : '';
+    return archivedTranscriptPrefix ? (archivedTranscriptPrefix + active) : active;
+}
+
+function updateTranscriptFoldBarUI() {
+    const bar = document.getElementById('transcript-fold-bar');
+    const lbl = document.getElementById('transcript-fold-label');
+    const btn = document.getElementById('transcript-fold-toggle-btn');
+    if (!bar || !lbl || !btn) return;
+
+    if (archivedTranscriptPrefix) {
+        bar.classList.add('visible');
+        lbl.textContent = `พับข้อความก่อนหน้าไว้ ${_archivedLineCount.toLocaleString()} บรรทัด (โหมดพิมพ์ลื่น)`;
+        btn.textContent = 'แสดงทั้งหมด';
+        return;
+    }
+
+    const taEl = document.getElementById('transcript-textarea');
+    const len = taEl ? taEl.value.length : 0;
+    const { trigger } = getTranscriptFoldLimits();
+    if (_userExpandedFullTranscript && len >= trigger) {
+        bar.classList.add('visible');
+        lbl.textContent = `แสดงครบทั้งหมด (${len.toLocaleString()} ตัวอักษร)`;
+        btn.textContent = 'พับกลับ (พิมพ์ลื่น)';
+    } else {
+        bar.classList.remove('visible');
+    }
+}
+
+function foldOldTranscriptLines(opts = {}) {
+    const { force = false, preserveCaret = false } = opts;
+    if (!force && (_userExpandedFullTranscript || _isTaComposing)) return false;
+    const taEl = document.getElementById('transcript-textarea');
+    if (!taEl) return false;
+    const val = taEl.value;
+    const { trigger, keep } = getTranscriptFoldLimits();
+    if (val.length < trigger) return false;
+
+    const searchFrom = Math.max(0, val.length - keep);
+    let splitIdx = val.lastIndexOf('\n', searchFrom);
+    if (splitIdx < 80) {
+        splitIdx = val.indexOf('\n', Math.min(searchFrom, Math.floor(val.length * 0.55)));
+    }
+    if (splitIdx <= 0 || splitIdx >= val.length - 1) return false;
+
+    const cutPos = splitIdx + 1; // Keep '\n' at the end of archived prefix for byte-for-byte losslessness
+    const chunkToArchive = val.slice(0, cutPos);
+    const prevSelStart = taEl.selectionStart;
+    const prevSelEnd = taEl.selectionEnd;
+
+    archivedTranscriptPrefix += chunkToArchive;
+    _archivedLineCount += countNewlinesFast(chunkToArchive);
+
+    if (preserveCaret && typeof taEl.setRangeText === 'function') {
+        try {
+            taEl.setRangeText('', 0, cutPos, 'preserve');
+        } catch (e) {
+            taEl.value = val.slice(cutPos);
+            const ns = Math.max(0, prevSelStart - cutPos);
+            const ne = Math.max(0, prevSelEnd - cutPos);
+            try { taEl.setSelectionRange(ns, ne); } catch (_) {}
+        }
+    } else {
+        taEl.value = val.slice(cutPos);
+    }
+
+    updateTranscriptFoldBarUI();
+    return true;
+}
+
+function expandFullTranscript() {
+    const taEl = document.getElementById('transcript-textarea');
+    if (!taEl) return;
+    _userExpandedFullTranscript = true;
+    if (archivedTranscriptPrefix) {
+        const prefixLen = archivedTranscriptPrefix.length;
+        const prevStart = taEl.selectionStart || 0;
+        const prevEnd = taEl.selectionEnd || 0;
+        taEl.value = archivedTranscriptPrefix + taEl.value;
+        archivedTranscriptPrefix = '';
+        _archivedLineCount = 0;
+        try { taEl.setSelectionRange(prevStart + prefixLen, prevEnd + prefixLen); } catch (e) {}
+    }
+    updateTranscriptFoldBarUI();
+}
+
+function setFullTranscriptText(fullText, opts = {}) {
+    const { autoFold = true, resetExpandChoice = true } = opts;
+    const taEl = document.getElementById('transcript-textarea');
+    const clean = stripInterimPreview(fullText || '');
+    archivedTranscriptPrefix = '';
+    _archivedLineCount = 0;
+    if (resetExpandChoice) _userExpandedFullTranscript = false;
+    setInterimPreviewBar('');
+    if (!taEl) return;
+
+    const { trigger, keep } = getTranscriptFoldLimits();
+    if (autoFold && !_userExpandedFullTranscript && clean.length >= trigger) {
+        const searchFrom = Math.max(0, clean.length - keep);
+        let splitIdx = clean.lastIndexOf('\n', searchFrom);
+        if (splitIdx < 80) splitIdx = clean.indexOf('\n', Math.floor(clean.length * 0.55));
+        if (splitIdx > 0 && splitIdx < clean.length - 1) {
+            const cutPos = splitIdx + 1;
+            archivedTranscriptPrefix = clean.slice(0, cutPos);
+            _archivedLineCount = countNewlinesFast(archivedTranscriptPrefix);
+            taEl.value = clean.slice(cutPos);
+            updateTranscriptFoldBarUI();
+            return;
+        }
+    }
+
+    taEl.value = clean;
+    updateTranscriptFoldBarUI();
+}
+
+function appendToTextareaIncrementally(taEl, chunk) {
+    if (!taEl || !chunk) return;
+    const end = taEl.value.length;
+    if (typeof taEl.setRangeText === 'function') {
+        try {
+            taEl.setRangeText(chunk, end, end, 'end');
+            return;
+        } catch (e) {}
+    }
+    taEl.value += chunk;
+}
+
+let _scrollBottomRaf = null;
+function scheduleScrollEditorToBottom() {
+    if (_scrollBottomRaf !== null) return;
+    _scrollBottomRaf = requestAnimationFrame(() => {
+        _scrollBottomRaf = null;
+        const ed = document.getElementById('transcript-textarea');
+        if (ed) ed.scrollTop = ed.scrollHeight;
+    });
+}
+
+function setInterimPreviewBar(text) {
+    const bar = document.getElementById('interim-preview-bar');
+    const txt = document.getElementById('interim-preview-text');
+    if (!bar || !txt) return;
+    const clean = String(text || '').trim();
+    if (clean) {
+        txt.textContent = `กำลังฟัง: ${clean}`;
+        bar.classList.add('visible');
+    } else {
+        if (bar.classList.contains('visible')) {
+            bar.classList.remove('visible');
+            txt.textContent = '';
+        }
+    }
+}
+
+document.getElementById('transcript-fold-toggle-btn')?.addEventListener('click', () => {
+    if (archivedTranscriptPrefix) {
+        expandFullTranscript();
+    } else {
+        _userExpandedFullTranscript = false;
+        foldOldTranscriptLines({ force: true, preserveCaret: true });
+        scheduleScrollEditorToBottom();
+    }
+});
 
 const _modalCloseHandlers = new Map();
 function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
@@ -3023,7 +3308,7 @@ function updateUnselectedGuard() {
     banner.classList.toggle('hidden', isReady);
     commBtn.classList.toggle('unselected', !currentCommitteeId);
     if (!isReady) {
-        setSaveState(document.getElementById('transcript-textarea').value.trim() ? 'draft' : 'ready');
+        setSaveState(getFullTranscriptText().trim() ? 'draft' : 'ready');
     }
 }
 
@@ -3032,17 +3317,42 @@ document.getElementById('banner-select-committee-btn').addEventListener('click',
     document.getElementById('btn-committee').click();
 });
 
-// ── Parallel Local Shadow Backup (Zero Data Loss on Mid-Meeting Network Drops) ──
+// ── Parallel Local Shadow Backup (Zero Data Loss + In-Memory Index Cache for Zero Typing Jank) ──
+const _pendingIdsCache = { part: null, sess: null };
+let _pendingIdsCacheUser = null;
+
+function ensurePendingCacheUser() {
+    if (_pendingIdsCacheUser !== userId) {
+        _pendingIdsCacheUser = userId;
+        _pendingIdsCache.part = null;
+        _pendingIdsCache.sess = null;
+    }
+}
+
 function getPendingIds(kind) {
+    ensurePendingCacheUser();
+    if (Array.isArray(_pendingIdsCache[kind])) return _pendingIdsCache[kind].slice();
     try {
         const raw = safeStorage.getItem(`mn_pending_${kind}_ids_${userId}`);
         const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-    } catch (e) { return []; }
+        const clean = Array.isArray(arr) ? arr : [];
+        _pendingIdsCache[kind] = clean;
+        return clean.slice();
+    } catch (e) {
+        _pendingIdsCache[kind] = [];
+        return [];
+    }
+}
+
+function hasPendingIdInMemory(kind, id) {
+    return getPendingIds(kind).includes(id);
 }
 
 function setPendingIds(kind, ids) {
-    safeStorage.setItem(`mn_pending_${kind}_ids_${userId}`, JSON.stringify([...new Set(ids)]));
+    ensurePendingCacheUser();
+    const deduped = [...new Set(ids)];
+    _pendingIdsCache[kind] = deduped;
+    safeStorage.setItem(`mn_pending_${kind}_ids_${userId}`, JSON.stringify(deduped));
 }
 
 function writePendingPartShadow(partId, content) {
@@ -3055,8 +3365,8 @@ function writePendingPartShadow(partId, content) {
         localUpdatedAt: Date.now()
     };
     safeStorage.setItem(`mn_pending_part_${userId}_${partId}`, JSON.stringify(payload));
-    const ids = getPendingIds('part');
-    if (!ids.includes(partId)) {
+    if (!hasPendingIdInMemory('part', partId)) {
+        const ids = getPendingIds('part');
         ids.push(partId);
         setPendingIds('part', ids);
     }
@@ -3160,10 +3470,9 @@ function setSaveState(state) {
     }
 }
 
-const debouncedWritePartShadow = debounce(() => {
-    const taEl = document.getElementById('transcript-textarea');
-    if (!taEl) return;
-    const currentVal = stripInterimPreview(taEl.value);
+function _writePartShadowImmediate() {
+    if (lastShadowedPartId === currentPartId && lastShadowedVersion === partEditVersion) return;
+    const currentVal = getFullTranscriptText();
     if (!currentPartId) {
         safeStorage.setItem('mn_unsaved_draft', currentVal);
     } else {
@@ -3171,7 +3480,36 @@ const debouncedWritePartShadow = debounce(() => {
         const p = parts.find(x => x.id === currentPartId);
         if (p) p.content = currentVal;
     }
-}, 400);
+    lastShadowedPartId = currentPartId;
+    lastShadowedVersion = partEditVersion;
+}
+
+let _shadowIdleHandle = null;
+const _rawDebouncedWritePartShadow = debounce(() => {
+    if (typeof requestIdleCallback === 'function') {
+        if (_shadowIdleHandle !== null) { try { cancelIdleCallback(_shadowIdleHandle); } catch (e) {} }
+        _shadowIdleHandle = requestIdleCallback(() => {
+            _shadowIdleHandle = null;
+            _writePartShadowImmediate();
+        }, { timeout: 1200 });
+    } else {
+        setTimeout(_writePartShadowImmediate, 0);
+    }
+}, 1800);
+
+const debouncedWritePartShadow = Object.assign(
+    function () { _rawDebouncedWritePartShadow(); },
+    {
+        flush: function () {
+            if (_shadowIdleHandle !== null) {
+                try { cancelIdleCallback(_shadowIdleHandle); } catch (e) {}
+                _shadowIdleHandle = null;
+            }
+            _rawDebouncedWritePartShadow.flush();
+            _writePartShadowImmediate();
+        }
+    }
+);
 
 function markUnsaved(scope = 'part') {
     hasUnsavedChanges = true;
@@ -3182,6 +3520,7 @@ function markUnsaved(scope = 'part') {
         }
         return;
     }
+    partEditVersion++;
     if (!currentPartId) {
         setSaveState('draft');
     } else {
@@ -3713,6 +4052,7 @@ function shiftSeatingColumns(delta) {
 let seatingControlsCollapsed = safeStorage.getItem('seatingControlsCollapsed') === '1';
 
 function renderSeatingPanel() {
+    _prevActiveSeatEl = null;
     seatingPanel.innerHTML = '';
     seatingPanel.classList.toggle('seat-edit-mode', isDragMode);
     seatingPanel.classList.toggle('seat-delete-mode', isSeatDeleteMode);
@@ -4478,27 +4818,34 @@ function setSpeechBtnUI(active) {
 function appendDictationResult(finalText, interimText) {
     if (!autoVoiceActive) return;
     const textarea = document.getElementById('transcript-textarea');
-
-    // Strip previous dynamic interim preview without eating spaces after ':'
-    let base = stripInterimPreview(textarea.value);
-    if (/:\s*$/.test(base) && !/:\s{2,}$/.test(base)) {
-        base = base.replace(/:\s*$/, ':  ');
-    }
+    if (!textarea) return;
 
     if (finalText) {
+        setInterimPreviewBar('');
         const cleanFinal = finalText.replace(/^\s+/, '');
-        const sep = (base.length > 0 && !/[\s\n]$/.test(base)) ? ' ' : '';
-        textarea.value = base + sep + cleanFinal;
-        textarea.scrollTop = textarea.scrollHeight;
+        if (!cleanFinal) return;
+
+        // Check tail only (O(1)) so we never scan or replace the entire document
+        const curLen = textarea.value.length;
+        const tail = curLen > 8 ? textarea.value.slice(curLen - 8) : textarea.value;
+        let prefixFix = '';
+        if (/:\s*$/.test(tail) && !/:\s{2,}$/.test(tail)) {
+            const trailingSpaces = (tail.match(/:\s*$/)?.[0] || ':').length - 1;
+            prefixFix = ' '.repeat(Math.max(0, 2 - trailingSpaces));
+        }
+        const needsSpace = !prefixFix && curLen > 0 && !/[\s\n]$/.test(tail);
+        const chunk = prefixFix + (needsSpace ? ' ' : '') + cleanFinal;
+
+        appendToTextareaIncrementally(textarea, chunk);
+        foldOldTranscriptLines({ preserveCaret: false });
+        scheduleScrollEditorToBottom();
         markUnsaved();
         debouncedSavePart();
     } else if (interimText) {
-        const cleanInterim = interimText.trim();
-        if (cleanInterim) {
-            const sep = (base.length > 0 && !/[\s\n]$/.test(base)) ? ' ' : '';
-            textarea.value = base + sep + `\u200B*(กำลังพูด... ${cleanInterim})`;
-            textarea.scrollTop = textarea.scrollHeight;
-        }
+        // Show interim dictation in pinned zero-reflow bar (zero mutation on textarea!)
+        setInterimPreviewBar(interimText);
+    } else {
+        setInterimPreviewBar('');
     }
 }
 
@@ -4543,6 +4890,7 @@ function toggleAutoVoice() {
 function disableAutoVoice() {
     autoVoiceActive = false;
     ignoreSpeechOnSpeechEnd = true;
+    setInterimPreviewBar('');
     releaseWakeLock();
     if (recognition) {
         try { recognition.stop(); } catch(e) {}
@@ -4553,18 +4901,32 @@ function disableAutoVoice() {
 
 document.getElementById('auto-voice-btn').addEventListener('click', toggleAutoVoice);
 
+let _prevActiveSeatEl = null;
+
 function insertSpeakerLine(speakerName) {
-    const ta = document.getElementById('transcript-textarea');
-    const cleanText = stripInterimPreview(ta.value);
-    const ins = `\n${speakerName}  :  `;
-    ta.value = (cleanText.length > 0 && !cleanText.endsWith('\n')) ? cleanText + ins : cleanText + ins.trimStart();
+    const taEl = document.getElementById('transcript-textarea');
+    if (!taEl) return;
+    setInterimPreviewBar('');
+
+    // Keep live textarea compact before appending a new speaker turn
+    foldOldTranscriptLines({ preserveCaret: false });
+
+    const len = taEl.value.length;
+    const hasAnyPrior = len > 0 || Boolean(archivedTranscriptPrefix);
+    const endsWithNl = len > 0 ? taEl.value.charCodeAt(len - 1) === 10 : archivedTranscriptPrefix.endsWith('\n');
+    const chunk = (hasAnyPrior && !endsWithNl) ? `\n${speakerName}  :  ` : `${speakerName}  :  `;
+
+    appendToTextareaIncrementally(taEl, chunk);
 
     const mainC = document.getElementById('main-container');
     const savedScroll = mainC ? mainC.scrollTop : 0;
 
     if (!autoVoiceActive) {
-        ta.focus({preventScroll: true});
-        ta.setSelectionRange(ta.value.length, ta.value.length);
+        if (document.activeElement !== taEl) {
+            taEl.focus({preventScroll: true});
+        }
+        const newEnd = taEl.value.length;
+        try { taEl.setSelectionRange(newEnd, newEnd); } catch (e) {}
     } else if (recognition) {
         try { recognition.stop(); } catch (e) {}
         setTimeout(() => {
@@ -4574,16 +4936,11 @@ function insertSpeakerLine(speakerName) {
         }, 100);
     }
 
-    ta.scrollTop = ta.scrollHeight;
+    scheduleScrollEditorToBottom();
     if (mainC) {
         requestAnimationFrame(() => {
-            mainC.scrollTop = savedScroll;
-            if (typeof updateAppViewport === 'function') updateAppViewport();
+            if (mainC.scrollTop !== savedScroll) mainC.scrollTop = savedScroll;
         });
-        setTimeout(() => {
-            mainC.scrollTop = savedScroll;
-            if (typeof updateAppViewport === 'function') updateAppViewport();
-        }, 320);
     }
 
     markUnsaved();
@@ -4605,9 +4962,9 @@ function selectChairmanSpeaker() {
     }
 
     if (layoutModeIndex === 1) {
-        document.querySelectorAll('.seat-card').forEach(s => s.classList.remove('active-speaker'));
+        if (_prevActiveSeatEl) { _prevActiveSeatEl.classList.remove('active-speaker'); _prevActiveSeatEl = null; }
         const ch = document.querySelector('.chairman-slot');
-        if (ch) ch.classList.add('active-speaker');
+        if (ch) { ch.classList.add('active-speaker'); _prevActiveSeatEl = ch; }
     }
 
     insertSpeakerLine('ประธาน');
@@ -4626,12 +4983,19 @@ function selectParticipant(id) {
     if (next) next.classList.add('active');
     _prevActiveBoxId = id;
 
-    if (layoutModeIndex === 1) { // Seating Mode
-        document.querySelectorAll('.seat-card').forEach(s => {
-            s.classList.toggle('active-speaker', seatingLayout.seats[s.dataset.seatKey] === id);
-        });
+    if (layoutModeIndex === 1) { // Seating Mode (O(1) highlight swap)
+        if (_prevActiveSeatEl) { _prevActiveSeatEl.classList.remove('active-speaker'); _prevActiveSeatEl = null; }
         const ch = document.querySelector('.chairman-slot');
-        if (ch) ch.classList.toggle('active-speaker', p.name.trim() === 'ประธาน');
+        if (p.name.trim() === 'ประธาน' && ch) {
+            ch.classList.add('active-speaker');
+            _prevActiveSeatEl = ch;
+        } else {
+            const seatKey = Object.keys(seatingLayout.seats).find(k => seatingLayout.seats[k] === id);
+            if (seatKey) {
+                const seatEl = document.querySelector(`.seat-card[data-seat-key="${seatKey}"]`);
+                if (seatEl) { seatEl.classList.add('active-speaker'); _prevActiveSeatEl = seatEl; }
+            }
+        }
     }
 
     insertSpeakerLine(p.name);
@@ -4811,13 +5175,25 @@ document.getElementById('delete-cards-btn').addEventListener('click', () => {
     syncCardActionModesUI();
 });
 
-// ── Textarea Events ──
+// ── Textarea Events (O(1) keystroke path — zero synchronous storage I/O while typing) ──
 const ta = document.getElementById('transcript-textarea');
+ta.addEventListener('compositionstart', () => { _isTaComposing = true; });
+ta.addEventListener('compositionend', () => { _isTaComposing = false; });
 ta.addEventListener('input', () => {
     markUnsaved();
     debouncedSavePart();
+    // Safe newline-boundary auto-fold ONLY when caret is at the very end and not composing
+    if (!_isTaComposing && !_userExpandedFullTranscript) {
+        const len = ta.value.length;
+        const { trigger } = getTranscriptFoldLimits();
+        if (len >= trigger && ta.selectionStart === len && ta.selectionEnd === len && ta.value.charCodeAt(len - 1) === 10) {
+            foldOldTranscriptLines({ preserveCaret: true });
+            scheduleScrollEditorToBottom();
+        }
+    }
 }, {passive: true});
 ta.addEventListener('blur', () => {
+    if (!_userExpandedFullTranscript) foldOldTranscriptLines({ preserveCaret: false });
     if (hasUnsavedChanges) debouncedWritePartShadow.flush();
 });
 
@@ -5556,7 +5932,7 @@ async function copyTextToClipboard(text, successMsg) {
     }
 }
 
-document.getElementById('copy-text-btn').addEventListener('click', () => { closeMenu(); copyTextToClipboard(stripInterimPreview(ta.value), 'คัดลอกเนื้อหาบันทึกแล้ว'); });
+document.getElementById('copy-text-btn').addEventListener('click', () => { closeMenu(); copyTextToClipboard(getFullTranscriptText(), 'คัดลอกเนื้อหาบันทึกแล้ว'); });
 document.getElementById('copy-names-btn').addEventListener('click', () => {
     closeMenu();
     copyTextToClipboard(participants.map(p => p.name).join('\n'), 'คัดลอกรายชื่อผู้เข้าร่วมแล้ว');
@@ -5604,7 +5980,7 @@ function buildExportMetaAndFilename() {
 
 document.getElementById('download-btn').addEventListener('click', () => {
     closeMenu();
-    const text = stripInterimPreview(ta.value);
+    const text = getFullTranscriptText();
     if (!text.trim()) { toast('ไม่มีข้อความสำหรับส่งออก', 'info'); return; }
     const {filename, headerHtml} = buildExportMetaAndFilename();
     const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escapeHtml(filename)}</title></head><body style="font-family:'TH SarabunPSK','Sarabun',sans-serif;font-size:16pt;line-height:1.5;">${headerHtml}<div style="white-space:pre-wrap;">${escapeHtml(text)}</div></body></html>`;
@@ -5643,7 +6019,7 @@ function downloadFallback(url, filename) {
 document.getElementById('clear-text-btn').addEventListener('click', async () => {
     closeMenu();
     const ok = await showConfirm('ล้างข้อความทั้งหมด', 'ต้องการลบข้อความทั้งหมดในตอนนี้หรือไม่?');
-    if (ok) { ta.value = ''; markUnsaved(); debouncedSavePart(); }
+    if (ok) { setFullTranscriptText(''); markUnsaved(); debouncedSavePart(); }
 });
 
 // ── Save & Load Participant Groups ──
@@ -6068,7 +6444,7 @@ async function enterApp(user) {
         await selectCommittee(lastCommId, true);
     } else {
         const draft = safeStorage.getItem('mn_unsaved_draft');
-        if (draft) ta.value = draft;
+        if (draft) setFullTranscriptText(draft);
         participants = deepClone(DEFAULT_PARTICIPANTS);
         nextId = 4;
         renderParticipants();
@@ -6302,7 +6678,7 @@ function prepareAndOpenCreateSessionModal() {
 async function selectCommittee(id, restoring = false) {
     if (currentPartId && hasUnsavedChanges) await saveCurrentPart();
     debouncedSaveSession.flush();
-    const unsavedDraft = !currentPartId ? stripInterimPreview(ta.value).trim() : '';
+    const unsavedDraft = !currentPartId ? getFullTranscriptText().trim() : '';
 
     currentCommitteeId = id;
     currentSessionId = null;
@@ -6328,7 +6704,7 @@ async function selectCommittee(id, restoring = false) {
         if (unsavedDraft) {
             await createNewSessionWithDate(new Date(), unsavedDraft);
         } else {
-            ta.value = '';
+            setFullTranscriptText('');
             participants = deepClone(c?.permanentMembers?.length ? c.permanentMembers.map((nm, idx) => ({id: idx + 1, name: nm})) : DEFAULT_PARTICIPANTS);
             nextId = participants.length + 1;
             renderParticipants();
@@ -6568,7 +6944,7 @@ async function setCurrentSessionShiftMode(newMode) {
     // If only 1 empty initial part exists, adjust its starting number (1 <-> 2) automatically
     if (parts.length === 1) {
         const onlyPart = parts[0];
-        const curText = (onlyPart.id === currentPartId ? ta.value : (readPendingPartShadow(onlyPart.id)?.content ?? onlyPart.content)) || '';
+        const curText = (onlyPart.id === currentPartId ? getFullTranscriptText() : (readPendingPartShadow(onlyPart.id)?.content ?? onlyPart.content)) || '';
         if (!curText.trim()) {
             const targetFirstNum = (newMode === 'even') ? 2 : 1;
             if ((onlyPart.partNumber === 1 || onlyPart.partNumber === 2) && onlyPart.partNumber !== targetFirstNum) {
@@ -6672,7 +7048,7 @@ document.getElementById('create-session-save').addEventListener('click', async (
     const startTime = (document.getElementById('new-session-time')?.value || '').trim();
     const endTime = (document.getElementById('new-session-end-time')?.value || '').trim();
     const startPartRaw = document.getElementById('new-session-start-part')?.value;
-    const unsavedDraft = !currentPartId ? stripInterimPreview(ta.value).trim() : '';
+    const unsavedDraft = !currentPartId ? getFullTranscriptText().trim() : '';
     closeModal('create-session-modal');
     await createNewSessionWithDate(meetingDate, unsavedDraft, selectedNewSessionShift, meetingRoom, startTime, numRaw, startPartRaw, endTime);
 });
@@ -6789,7 +7165,7 @@ async function deleteSessionItem(s) {
 
     const nonEmptyCount = partDocsForSession.filter(p => {
         const pending = readPendingPartShadow(p.id);
-        const txt = (p.id === currentPartId ? ta.value : (pending ? pending.content : p.content)) || '';
+        const txt = (p.id === currentPartId ? getFullTranscriptText() : (pending ? pending.content : p.content)) || '';
         return txt.trim().length > 0;
     }).length;
 
@@ -6838,7 +7214,7 @@ async function deleteSessionItem(s) {
             await selectSession(sessions[sessions.length - 1].id);
         } else {
             parts = [];
-            ta.value = '';
+            setFullTranscriptText('');
             document.getElementById('lbl-session').textContent = '— ครั้งที่ —';
             document.getElementById('lbl-part').textContent = '— ตอนที่ —';
             updateUnselectedGuard();
@@ -6891,7 +7267,7 @@ function renderPartDropdown() {
         strong.style.fontWeight = '700';
         strong.textContent = `ตอนที่ ${p.partNumber} `;
 
-        const liveOrSaved = (p.id === currentPartId ? ta.value : (readPendingPartShadow(p.id)?.content ?? p.content)) || '';
+        const liveOrSaved = (p.id === currentPartId ? getFullTranscriptText() : (readPendingPartShadow(p.id)?.content ?? p.content)) || '';
         const sub = document.createElement('span');
         sub.className = 'dd-sub';
         sub.textContent = liveOrSaved.trim() ? liveOrSaved.replace(/\s+/g, ' ').slice(0, 20) + '…' : '(ว่าง)';
@@ -6959,13 +7335,20 @@ async function selectPart(id, carryDraft = '') {
     if (p && hasNewerLocalShadow) p.content = baseContent;
 
     if (carryDraft) {
-        ta.value = baseContent ? `${baseContent}\n${carryDraft}` : carryDraft;
+        const merged = baseContent ? `${baseContent}\n${carryDraft}` : carryDraft;
+        setFullTranscriptText(merged);
+        partEditVersion++;
         safeStorage.removeItem('mn_unsaved_draft');
-        writePendingPartShadow(id, ta.value);
+        writePendingPartShadow(id, merged);
+        lastShadowedPartId = id;
+        lastShadowedVersion = partEditVersion;
         hasUnsavedChanges = true;
         await saveCurrentPart();
     } else if (hasNewerLocalShadow) {
-        ta.value = baseContent;
+        setFullTranscriptText(baseContent);
+        partEditVersion++;
+        lastShadowedPartId = id;
+        lastShadowedVersion = partEditVersion;
         hasUnsavedChanges = true;
         if (!isOffline && navigator.onLine) {
             await saveCurrentPart();
@@ -6973,7 +7356,10 @@ async function selectPart(id, carryDraft = '') {
             setSaveState('local-queued');
         }
     } else {
-        ta.value = baseContent;
+        setFullTranscriptText(baseContent);
+        partEditVersion++;
+        lastShadowedPartId = id;
+        lastShadowedVersion = partEditVersion;
         if (pendingShadow && pendingShadow.content === serverContent) {
             clearPendingPartShadow(id);
         }
@@ -6988,9 +7374,15 @@ async function selectPart(id, carryDraft = '') {
     if (!isOffline && db) {
         const partRef = doc(db, getBasePath(userId), 'parts', id);
         unsubPart = onSnapshot(partRef, snap => {
-            if (snap.exists() && document.activeElement !== ta && !hasUnsavedChanges && !readPendingPartShadow(id)) {
+            if (snap.metadata && snap.metadata.hasPendingWrites) return;
+            if (snap.exists() && document.activeElement !== ta && !hasUnsavedChanges && !hasPendingIdInMemory('part', id)) {
                 const sv = snap.data().content || '';
-                if (ta.value !== sv) ta.value = sv;
+                if (getFullTranscriptText() !== sv) {
+                    setFullTranscriptText(sv);
+                    partEditVersion++;
+                    lastShadowedPartId = id;
+                    lastShadowedVersion = partEditVersion;
+                }
             }
         });
     }
@@ -7058,7 +7450,7 @@ async function editPartNumber(p) {
 }
 
 async function deletePartItem(p) {
-    const rawText = (p.id === currentPartId ? ta.value : (readPendingPartShadow(p.id)?.content ?? p.content)) || '';
+    const rawText = (p.id === currentPartId ? getFullTranscriptText() : (readPendingPartShadow(p.id)?.content ?? p.content)) || '';
     const charLen = rawText.trim().length;
     const detailMsg = charLen > 0
         ? `ต้องการลบ "ตอนที่ ${p.partNumber}" หรือไม่?\nคำเตือน: มีข้อความบันทึกอยู่ ${charLen.toLocaleString()} ตัวอักษร ซึ่งจะถูกลบออกถาวร`
@@ -7097,9 +7489,9 @@ async function deletePartItem(p) {
     }
 }
 
-// ── Auto-save (Firestore batch + Parallel Local Shadow Backup) ──
-const debouncedSavePart = debounce(saveCurrentPart, 1500);
-const _rawDebouncedSaveSession = debounce(saveCurrentSession, 1000);
+// ── Auto-save (Firestore batch + Non-blocking Local Shadow Backup) ──
+const debouncedSavePart = debounce(saveCurrentPart, 2200);
+const _rawDebouncedSaveSession = debounce(saveCurrentSession, 1200);
 const debouncedSaveSession = Object.assign(
     function (...args) {
         if (currentSessionId) writePendingSessionShadow(currentSessionId);
@@ -7111,10 +7503,15 @@ const debouncedSaveSession = Object.assign(
 async function saveCurrentPart() {
     if (!currentPartId) return;
     const targetPartId = currentPartId;
-    const content = stripInterimPreview(ta.value);
+    const snapVersion = partEditVersion;
+    const content = getFullTranscriptText();
 
-    // Always persist local shadow first so zero characters can ever be lost
-    writePendingPartShadow(targetPartId, content);
+    // Always ensure local shadow is up-to-date without redundant synchronous localStorage writes
+    if (lastShadowedPartId !== targetPartId || lastShadowedVersion !== snapVersion) {
+        writePendingPartShadow(targetPartId, content);
+        lastShadowedPartId = targetPartId;
+        lastShadowedVersion = snapVersion;
+    }
     const p = parts.find(x => x.id === targetPartId);
     if (p) p.content = content;
 
@@ -7142,17 +7539,16 @@ async function saveCurrentPart() {
         await batch.commit();
         if (p) p.updatedAt = Date.now();
 
-        // Only clear pending shadow if user hasn't typed newer text while network request was in flight
-        const latestClean = stripInterimPreview(ta.value);
-        if (currentPartId !== targetPartId || latestClean === content) {
+        // O(1) version check — no full-document string scan or equality compare needed!
+        if (currentPartId !== targetPartId || partEditVersion === snapVersion) {
             clearPendingPartShadow(targetPartId);
             if (currentPartId === targetPartId) {
                 hasUnsavedChanges = false;
                 setSaveState('saved');
             }
         } else {
-            writePendingPartShadow(targetPartId, latestClean);
             setSaveState('unsaved');
+            debouncedWritePartShadow();
             debouncedSavePart();
         }
     } catch (e) {
@@ -7218,7 +7614,8 @@ async function syncAllPendingToCloud() {
         for (const pid of partIds) {
             const shadow = readPendingPartShadow(pid);
             if (!shadow) { clearPendingPartShadow(pid); continue; }
-            const liveContent = stripInterimPreview((pid === currentPartId) ? ta.value : shadow.content);
+            const snapVer = (pid === currentPartId) ? partEditVersion : -1;
+            const liveContent = (pid === currentPartId) ? getFullTranscriptText() : stripInterimPreview(shadow.content);
             try {
                 const batch = writeBatch(db);
                 batch.update(doc(db, getBasePath(userId), 'parts', pid), {
@@ -7233,11 +7630,11 @@ async function syncAllPendingToCloud() {
                 await batch.commit();
                 const inMemPart = parts.find(x => x.id === pid);
                 if (inMemPart) { inMemPart.content = liveContent; inMemPart.updatedAt = Date.now(); }
-                if (pid !== currentPartId || stripInterimPreview(ta.value) === liveContent) {
+                if (pid !== currentPartId || partEditVersion === snapVer) {
                     clearPendingPartShadow(pid);
                     if (pid === currentPartId) hasUnsavedChanges = false;
                 } else {
-                    writePendingPartShadow(pid, ta.value);
+                    writePendingPartShadow(pid, getFullTranscriptText());
                 }
             } catch (err) {
                 console.warn('Pending part sync deferred:', pid, err);
@@ -7494,7 +7891,7 @@ document.getElementById('open-history-btn').addEventListener('click', async () =
                 loadB.addEventListener('click', async () => {
                     const ok = await showConfirm('โหลดสำเนาเดิม', `ต้องการนำข้อความจากสำเนา "${data.title || 'รายการนี้'}" มาใส่แทนที่ตอนปัจจุบันหรือไม่?`);
                     if (!ok) return;
-                    ta.value = data.transcript || '';
+                    setFullTranscriptText(data.transcript || '');
                     participants = deepClone(data.participants || []);
                     nextId = participants.reduce((m, p) => (p.id > m ? p.id : m), 0) + 1;
                     renderParticipants();
@@ -8064,7 +8461,7 @@ window.addEventListener('online', () => {
 window.addEventListener('offline', () => {
     updateOfflineBadge();
     if (!isOffline && (hasUnsavedChanges || getPendingIds('part').length || getPendingIds('sess').length)) {
-        if (currentPartId) writePendingPartShadow(currentPartId, stripInterimPreview(ta.value));
+        if (currentPartId) writePendingPartShadow(currentPartId, getFullTranscriptText());
         setSaveState('local-queued');
     }
 });
@@ -8074,9 +8471,13 @@ updateOfflineBadge();
 function persistShadowNow() {
     if (!hasUnsavedChanges) return;
     debouncedWritePartShadow.flush();
-    const cleanVal = stripInterimPreview(ta.value);
+    const cleanVal = getFullTranscriptText();
     if (currentPartId) {
-        writePendingPartShadow(currentPartId, cleanVal);
+        if (lastShadowedPartId !== currentPartId || lastShadowedVersion !== partEditVersion) {
+            writePendingPartShadow(currentPartId, cleanVal);
+            lastShadowedPartId = currentPartId;
+            lastShadowedVersion = partEditVersion;
+        }
     } else {
         safeStorage.setItem('mn_unsaved_draft', cleanVal);
     }
@@ -8184,11 +8585,34 @@ const _taFocusEl = document.getElementById('transcript-textarea');
 if (_taFocusEl) {
     _taFocusEl.addEventListener('focus', () => {
         scrollEditorToBottom(true);
-        requestAnimationFrame(() => scrollEditorToBottom(false));
-        setTimeout(() => scrollEditorToBottom(false), 160);
-        setTimeout(() => scrollEditorToBottom(false), 380);
+        scheduleScrollEditorToBottom();
+        setTimeout(() => {
+            if (document.activeElement === _taFocusEl) scheduleScrollEditorToBottom();
+        }, 280);
     });
 }
+
+// Read/test diagnostics hook for automated Playwright performance regression checks
+window.__mnPerfApi = {
+    getFullText: getFullTranscriptText,
+    setFullText: setFullTranscriptText,
+    isFolded: () => Boolean(archivedTranscriptPrefix),
+    getActiveLen: () => (ta ? ta.value.length : 0),
+    getArchivedLen: () => archivedTranscriptPrefix.length,
+    getArchivedLines: () => _archivedLineCount,
+    simulateInterim: (txt) => {
+        const prev = autoVoiceActive;
+        autoVoiceActive = true;
+        appendDictationResult('', txt);
+        autoVoiceActive = prev;
+    },
+    simulateFinal: (txt) => {
+        const prev = autoVoiceActive;
+        autoVoiceActive = true;
+        appendDictationResult(txt, '');
+        autoVoiceActive = prev;
+    }
+};
 
 if (isIOS) {
     document.addEventListener('focusin', e => {

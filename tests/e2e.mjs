@@ -269,7 +269,118 @@ try {
     await page.waitForSelector('#seating-assign-modal', { state: 'hidden' });
   });
 
-  await runCase('12. Zero uncaught page errors or console errors across entire suite', async () => {
+  await runCase('12. iPhone 11 4x-CPU Stress Test: 25,000+ Thai chars smooth typing, folding & zero data loss', async () => {
+    await page.setViewportSize({ width: 414, height: 896 });
+    // Switch back to list/cards mode to exercise standard speaker + typing flow cleanly
+    await page.click('#quick-layout-btn');
+    await page.waitForSelector('#app-container:not(.seating-mode)');
+
+    // Build a realistic 300-line (~26,000+ char) Thai parliamentary transcript
+    const sampleLines = [];
+    for (let i = 1; i <= 300; i++) {
+      sampleLines.push(`นายชลธี ยังตรง  :  การพิจารณาร่างพระราชบัญญัติและงบประมาณรายจ่ายประจำปีงบประมาณรายการที่ ${i} ขอเสนอให้คณะกรรมาธิการพิจารณาปรับปรุงรายละเอียดตามระเบียบ`);
+    }
+    const fullSample = sampleLines.join('\n');
+    assert(fullSample.length > 25000, `Expected >25k chars sample, got ${fullSample.length}`);
+
+    await page.evaluate((txt) => window.__mnPerfApi.setFullText(txt), fullSample);
+    await page.waitForSelector('#transcript-fold-bar.visible');
+
+    const initState = await page.evaluate(() => ({
+      isFolded: window.__mnPerfApi.isFolded(),
+      activeLen: window.__mnPerfApi.getActiveLen(),
+      archivedLen: window.__mnPerfApi.getArchivedLen(),
+      archivedLines: window.__mnPerfApi.getArchivedLines(),
+      fullLen: window.__mnPerfApi.getFullText().length,
+      exactMatch: window.__mnPerfApi.getFullText() === undefined ? false : true,
+      fullText: window.__mnPerfApi.getFullText()
+    }));
+    assert(initState.isFolded, 'Expected long 25k transcript to auto-fold on iPhone 11 viewport');
+    assert(initState.activeLen > 0 && initState.activeLen < 2400, `Live textarea should stay compact (<2400), got ${initState.activeLen}`);
+    assert(initState.fullText === fullSample, `Lossless check failed on initial fold (${initState.fullLen} vs ${fullSample.length})`);
+
+    // Enable 4x CPU throttling via CDP to simulate mobile A13 sustained load
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+
+    let interimStats, speakerStats, typingAvgMs;
+    try {
+      // Benchmark A: 15 rapid interim dictation updates must NOT mutate textarea.value
+      interimStats = await page.evaluate(() => {
+        const taEl = document.getElementById('transcript-textarea');
+        const beforeVal = taEl.value;
+        const times = [];
+        for (let i = 1; i <= 15; i++) {
+          const t0 = performance.now();
+          window.__mnPerfApi.simulateInterim(`กำลังถอดเสียงพูดต่อเนื่องประโยคที่ ${i} ของผู้ชี้แจง`);
+          times.push(performance.now() - t0);
+        }
+        const barVisible = document.getElementById('interim-preview-bar').classList.contains('visible');
+        const unchanged = taEl.value === beforeVal;
+        return {
+          avg: times.reduce((a, b) => a + b, 0) / times.length,
+          max: Math.max(...times),
+          barVisible,
+          unchanged
+        };
+      });
+      assert(interimStats.barVisible, 'Interim preview bar did not appear during dictation');
+      assert(interimStats.unchanged, 'Interim dictation mutated textarea.value instead of pinned bar!');
+      assert(interimStats.avg < 15, `Interim dictation too slow under 4x CPU: avg=${interimStats.avg.toFixed(1)}ms`);
+
+      // Benchmark B: 10 rapid speaker taps + 10 finalized Thai sentences
+      speakerStats = await page.evaluate(() => {
+        const box = document.querySelector('#participants-grid .participant-box');
+        const times = [];
+        for (let i = 1; i <= 10; i++) {
+          const t0 = performance.now();
+          box.click();
+          window.__mnPerfApi.simulateFinal(`ข้อความอภิปรายเพิ่มเติมรอบที่ ${i} ที่บันทึกต่อท้ายขณะประชุมจริง`);
+          times.push(performance.now() - t0);
+        }
+        return {
+          avg: times.reduce((a, b) => a + b, 0) / times.length,
+          max: Math.max(...times),
+          activeLen: window.__mnPerfApi.getActiveLen(),
+          fullLen: window.__mnPerfApi.getFullText().length
+        };
+      });
+      assert(speakerStats.activeLen < 2600, `Live textarea grew too large after 10 turns: ${speakerStats.activeLen}`);
+      assert(speakerStats.avg < 40, `Speaker+finalized turn too slow under 4x CPU: avg=${speakerStats.avg.toFixed(1)}ms`);
+
+      // Benchmark C: Live typing 30 Thai chars at end under 4x CPU throttling
+      const taLoc = page.locator('#transcript-textarea');
+      await taLoc.focus();
+      const typedPhrase = 'ทดสอบพิมพ์ภาษาไทยต่อเนื่องลื่นๆ';
+      const tTypeStart = Date.now();
+      await page.keyboard.type(typedPhrase, { delay: 0 });
+      const typeElapsed = Date.now() - tTypeStart;
+      typingAvgMs = typeElapsed / typedPhrase.length;
+      const fullAfterType = await page.evaluate(() => window.__mnPerfApi.getFullText());
+      assert(fullAfterType.endsWith(typedPhrase), 'Typed Thai characters were dropped or misordered');
+      assert(fullAfterType.includes('รายการที่ 1 '), 'Original first line was lost after folding!');
+      assert(fullAfterType.includes('รอบที่ 10 '), 'Newly appended turn 10 was lost!');
+      assert(typingAvgMs < 50, `Typing latency too high under 4x CPU: ${typingAvgMs.toFixed(1)}ms/char`);
+    } finally {
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+      await cdp.detach();
+    }
+
+    // Verify Expand All restores 100% byte-for-byte, and Re-Fold collapses cleanly again
+    const expectedFull = await page.evaluate(() => window.__mnPerfApi.getFullText());
+    await page.click('#transcript-fold-toggle-btn'); // Expand All
+    const expandedVal = await page.inputValue('#transcript-textarea');
+    assert(expandedVal === expectedFull, `Expand All mismatch (${expandedVal.length} vs ${expectedFull.length})`);
+    assert(await page.evaluate(() => !window.__mnPerfApi.isFolded()), 'Should not be folded after Expand All');
+
+    await page.click('#transcript-fold-toggle-btn'); // Re-Fold
+    assert(await page.evaluate(() => window.__mnPerfApi.isFolded()), 'Should re-fold after clicking พับกลับ');
+    assert(await page.evaluate(() => window.__mnPerfApi.getFullText()) === expectedFull, 'Re-Fold altered full text!');
+
+    console.log(`      ↳ 4x-CPU Metrics (26k+ Thai chars): interim avg=${interimStats.avg.toFixed(2)}ms, speaker+final avg=${speakerStats.avg.toFixed(2)}ms, typing=${typingAvgMs.toFixed(2)}ms/char, live-box=${speakerStats.activeLen} chars`);
+  });
+
+  await runCase('13. Zero uncaught page errors or console errors across entire suite', async () => {
     assert(pageErrors.length === 0, `Page errors occurred: ${pageErrors.join(' | ')}`);
     assert(consoleErrors.length === 0, `Console errors occurred: ${consoleErrors.join(' | ')}`);
   });
