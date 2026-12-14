@@ -217,7 +217,26 @@ try {
     assert(!dlName.includes('ครั้งที่') && !dlName.includes('_'), `Filename should not contain ครั้งที่ or _: ${dlName}`);
   });
 
-  await runCase('9. Collapsible top header bar collapses and restores cleanly', async () => {
+  await runCase('9. Content font size shrinks cleanly below 90% down to 60%', async () => {
+    await page.click('#hamburger-btn');
+    await page.waitForSelector('#hamburger-menu.open');
+    const fs100 = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('transcript-textarea')).fontSize));
+    await page.click('#text-zoom-dec'); // 90%
+    await page.click('#text-zoom-dec'); // 80%
+    const fs80 = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('transcript-textarea')).fontSize));
+    await page.click('#text-zoom-dec'); // 70%
+    await page.click('#text-zoom-dec'); // 60%
+    const fs60 = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('transcript-textarea')).fontSize));
+    const lbl60 = await page.textContent('#text-zoom-display');
+    assert(lbl60 === '60%', `Expected 60% label, got ${lbl60}`);
+    assert(fs80 < fs100 - 2 && fs80 < 15, `Expected 80% fontSize < 15px, got ${fs80}px (100% was ${fs100}px)`);
+    assert(fs60 < fs80 - 2 && fs60 < 12, `Expected 60% fontSize < 12px, got ${fs60}px (80% was ${fs80}px)`);
+    // Restore to 100%
+    for (let i = 0; i < 4; i++) await page.click('#text-zoom-inc');
+    await page.click('#menu-overlay');
+  });
+
+  await runCase('10. Collapsible top header bar collapses and restores cleanly', async () => {
     await page.click('#header-collapse-btn');
     await page.waitForSelector('#app-container.header-collapsed');
     assert(await page.isVisible('#collapsed-header-bar'), 'Collapsed header bar not visible');
@@ -227,7 +246,7 @@ try {
     await page.waitForSelector('#app-container:not(.header-collapsed)');
   });
 
-  await runCase('10. iPhone 11 Portrait (414x896): Seating mode, collapsible controls, & multi-add AC', async () => {
+  await runCase('11. iPhone 11 Portrait (414x896): Seating mode, collapsible controls, & multi-add AC', async () => {
     await page.setViewportSize({ width: 414, height: 896 });
     await page.click('#quick-layout-btn');
     await page.waitForSelector('#app-container.seating-mode');
@@ -250,7 +269,7 @@ try {
     await page.waitForSelector('#seating-assign-modal', { state: 'hidden' });
   });
 
-  await runCase('11. Zero uncaught page errors or console errors across entire suite', async () => {
+  await runCase('12. Zero uncaught page errors or console errors across entire suite', async () => {
     assert(pageErrors.length === 0, `Page errors occurred: ${pageErrors.join(' | ')}`);
     assert(consoleErrors.length === 0, `Console errors occurred: ${consoleErrors.join(' | ')}`);
   });
