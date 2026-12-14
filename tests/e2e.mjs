@@ -401,7 +401,7 @@ try {
     await ipPage.route('https://cdnjs.cloudflare.com/**', route => route.abort());
 
     try {
-      await ipPage.goto(TEST_URL, { waitUntil: 'domcontentloaded' });
+      await ipPage.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
       await ipPage.click('#login-guest-btn');
       await ipPage.waitForSelector('#app-container', { state: 'visible' });
 
