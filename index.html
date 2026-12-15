@@ -2673,7 +2673,7 @@
             <div class="settings-group-title">เครื่องมือจดด่วน</div>
             <button class="settings-quick-btn" id="open-speaker-lookup-btn" type="button">
                 <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
-                <span>สืบชื่อผู้พูด (AI / Google) · เพิ่มรอชื่อ</span>
+                <span>ค้นชื่อผู้พูด (Google) · เพิ่มรอชื่อ</span>
             </button>
             <button class="settings-quick-btn" id="ai-smart-add-btn" type="button" style="background:transparent;border-color:var(--border-color);">
                 <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
@@ -2869,7 +2869,7 @@
         <div class="modal-footer" style="justify-content:space-between;">
             <button class="btn-secondary" type="button" id="edit-name-open-lookup" style="display:inline-flex;align-items:center;gap:0.35rem;">
                 <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
-                <span>สืบชื่อ AI / Google</span>
+                <span>ค้นชื่อ Google</span>
             </button>
             <div style="display:flex;gap:0.45rem;">
                 <button class="btn-secondary" type="button" data-close="edit-name-modal">ยกเลิก</button>
@@ -2879,38 +2879,36 @@
     </div>
 </div>
 
-<!-- Unknown Speaker Lookup & Pending Placeholder Modal -->
+<!-- Unknown Speaker Lookup & Pending Placeholder Modal (Instant Local Fuzzy + Direct Google / Images + 1-Tap Replace-All) -->
 <div id="speaker-lookup-modal" class="modal-overlay hidden" style="z-index:720;">
-    <div class="modal-box" style="max-width:540px;max-height:86vh;">
+    <div class="modal-box" style="max-width:520px;max-height:86vh;">
         <div class="modal-header">
-            <h3 id="speaker-lookup-title">สืบชื่อผู้พูด / เพิ่มผู้พูดชั่วคราว</h3>
+            <h3 id="speaker-lookup-title">ค้นชื่อผู้พูด / เพิ่มผู้พูดชั่วคราว</h3>
             <button class="modal-close" type="button" data-close="speaker-lookup-modal">&times;</button>
         </div>
         <div class="modal-body" style="display:flex;flex-direction:column;gap:0.6rem;min-height:0;">
             <div id="lookup-resolve-banner" class="lookup-banner">
                 <span id="lookup-resolve-text"></span>
-                <button id="lookup-cancel-resolve-btn" class="btn-secondary" type="button" style="padding:0.18rem 0.5rem;font-size:0.74rem;">ยกเลิกโหมดแทนที่</button>
+                <button id="lookup-cancel-resolve-btn" class="btn-secondary" type="button" style="padding:0.18rem 0.5rem;font-size:0.74rem;">ยกเลิก</button>
             </div>
-            <input type="text" id="lookup-query-input" class="form-input" placeholder="พิมพ์เศษชื่อหรือหน่วยงาน เช่น มานพ สม กรมส่งเสริม..." autocomplete="off">
+            <div style="display:flex;gap:0.38rem;align-items:center;">
+                <input type="text" id="lookup-query-input" class="form-input" style="flex:1;" placeholder="พิมพ์เศษชื่อ/หน่วยงาน หรือวางชื่อจริงที่ก๊อปมา..." autocomplete="off">
+                <button class="btn-secondary" id="lookup-paste-btn" type="button" style="flex-shrink:0;padding:0.5rem 0.65rem;font-size:0.82rem;" title="วางชื่อจากคลิปบอร์ด">วาง</button>
+            </div>
             <div class="lookup-actions-row">
                 <button class="btn-primary" id="lookup-create-pending-btn" type="button" style="flex:1;min-width:140px;">สร้าง [รอชื่อ] จดต่อ</button>
-                <button class="btn-secondary" id="lookup-ai-search-btn" type="button" style="flex:1;min-width:130px;border-color:var(--accent-border);background:var(--accent-bg);display:inline-flex;align-items:center;justify-content:center;gap:0.35rem;">
+                <button class="btn-primary" id="lookup-apply-typed-btn" type="button" style="display:none;flex:1;min-width:150px;">ใช้ชื่อนี้แทนที่ทุกบรรทัด</button>
+                <button class="btn-secondary" id="lookup-google-web-btn" type="button" style="flex:1;min-width:110px;border-color:var(--accent-border);background:var(--accent-bg);display:inline-flex;align-items:center;justify-content:center;gap:0.32rem;" title="เปิดค้น Google โดยตรง">
                     <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
-                    <span>AI สืบชื่อ</span>
+                    <span>ค้น Google</span>
                 </button>
-                <button class="btn-secondary" id="lookup-google-web-btn" type="button" title="เปิดค้น Google โดยตรง (ฟรี 0 API)">Google</button>
-                <button class="btn-secondary" id="lookup-google-img-btn" type="button" title="เปิดดูรูปใน Google Images (ฟรี 0 API)">ดูรูป</button>
+                <button class="btn-secondary" id="lookup-google-img-btn" type="button" style="min-width:96px;" title="เปิดดูรูปใน Google Images เพื่อเทียบหน้า">ดูรูป Google</button>
             </div>
             <div id="lookup-status-bar" class="lookup-status"></div>
 
             <div id="lookup-local-wrap" style="display:none;">
-                <div class="lookup-section-title">พบในฐานข้อมูลเดิม (ฟรี · ตรงตามเสียงคล้าย)</div>
+                <div class="lookup-section-title">พบในฐานข้อมูลเดิม (ตรงตามเสียงคล้าย)</div>
                 <div id="lookup-local-results" class="lookup-results-list"></div>
-            </div>
-
-            <div id="lookup-ai-wrap" style="display:none;">
-                <div class="lookup-section-title">ผลการสืบชื่อจาก Google (AI)</div>
-                <div id="lookup-ai-results" class="lookup-results-list"></div>
             </div>
         </div>
         <div class="modal-footer">
@@ -5877,12 +5875,10 @@ function refreshAiKeyButtonUI() {
 }
 refreshAiKeyButtonUI();
 
-// ── Unknown Speaker Lookup (Pending [รอชื่อ] + Thai Fuzzy Local DB + Gemini Google Search Grounding) ──
+// ── Unknown Speaker Lookup (Pending [รอชื่อ] + Thai Fuzzy Local DB + Direct Google / Google Images) ──
 let _lookupResolveParticipantId = null;
-const _speakerLookupCache = new Map(); // queryLower -> { items, usedSearch }
-let _geminiSearchUnavailableOnKey = false; // Auto-set when Free Tier key rejects google_search tool
 
-function setLookupStatus(text, isErr = false, showKeyShortcut = false) {
+function setLookupStatus(text, isErr = false) {
     const el = document.getElementById('lookup-status-bar');
     if (!el) return;
     el.innerHTML = '';
@@ -5894,15 +5890,6 @@ function setLookupStatus(text, isErr = false, showKeyShortcut = false) {
     const sp = document.createElement('span');
     sp.textContent = text;
     el.appendChild(sp);
-    if (showKeyShortcut) {
-        const kBtn = document.createElement('button');
-        kBtn.type = 'button';
-        kBtn.className = 'btn-secondary';
-        kBtn.style.cssText = 'padding:0.2rem 0.55rem;font-size:0.74rem;flex-shrink:0;';
-        kBtn.textContent = 'ตั้งค่า API Key';
-        kBtn.addEventListener('click', openAiKeyModal);
-        el.appendChild(kBtn);
-    }
 }
 
 function openGoogleWebSearch(queryStr) {
@@ -6033,173 +6020,30 @@ function renderLookupLocalMatches(query) {
     wrap.style.display = 'block';
 }
 
-function renderLookupAiResults(items) {
-    const wrap = document.getElementById('lookup-ai-wrap');
-    const list = document.getElementById('lookup-ai-results');
-    if (!wrap || !list) return;
-    list.innerHTML = '';
-    if (!Array.isArray(items) || !items.length) {
-        wrap.style.display = 'none';
-        return;
-    }
-
-    items.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'lookup-card';
-        const info = document.createElement('div');
-        info.className = 'lookup-card-info';
-        const nm = document.createElement('div');
-        nm.className = 'lookup-card-name';
-        nm.textContent = item.name;
-        const rl = document.createElement('div');
-        rl.className = 'lookup-card-role';
-        rl.textContent = item.role || 'ผู้เกี่ยวข้อง / ข้าราชการ / บุคคลสาธารณะ';
-        info.append(nm, rl);
-
-        const btns = document.createElement('div');
-        btns.className = 'lookup-card-btns';
-        const imgBtn = document.createElement('button');
-        imgBtn.type = 'button';
-        imgBtn.className = 'btn-secondary';
-        imgBtn.style.cssText = 'padding:0.28rem 0.5rem;font-size:0.76rem;';
-        imgBtn.textContent = 'ดูรูป';
-        imgBtn.addEventListener('click', () => openGoogleImagesSearch(`${item.name} ${item.role || ''}`.trim()));
-
-        const useBtn = document.createElement('button');
-        useBtn.type = 'button';
-        useBtn.className = 'btn-primary';
-        useBtn.style.cssText = 'padding:0.28rem 0.6rem;font-size:0.78rem;';
-        useBtn.textContent = _lookupResolveParticipantId !== null ? 'แทนที่ชื่อนี้' : 'ใช้ชื่อนี้';
-        useBtn.addEventListener('click', () => applyResolvedOrNewSpeaker(item.name));
-
-        btns.append(imgBtn, useBtn);
-        card.append(info, btns);
-        list.appendChild(card);
-    });
-    wrap.style.display = 'block';
-}
-
-function parseLookupJsonResponse(data) {
-    const outputs = Array.isArray(data?.outputs) ? data.outputs : [];
-    const textPart = [...outputs].reverse().find(o => o && o.type === 'text' && typeof o.text === 'string');
-    const raw = (textPart?.text || '').trim();
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-    const arrMatch = cleaned.match(/\[[\s\S]*\]/);
-    if (!arrMatch) return [];
-    let parsed = [];
-    try { parsed = JSON.parse(arrMatch[0]); } catch (e) { parsed = []; }
-    return (Array.isArray(parsed) ? parsed : [])
-        .map(it => ({
-            name: String(it?.name || '').replace(/\s+/g, ' ').trim(),
-            role: String(it?.role || '').replace(/\s+/g, ' ').trim()
-        }))
-        .filter(it => it.name.length >= 4)
-        .slice(0, 5);
-}
-
-async function callGeminiLookup(apiKey, model, query, useGoogleSearch) {
-    const prompt = useGoogleSearch
-        ? [
-            'คุณเป็นผู้ช่วยเจ้าหน้าที่บันทึกการประชุมคณะกรรมาธิการสภาผู้แทนราษฎร ประเทศไทย',
-            `ผู้ใช้ได้ยินชื่อหรือเศษคำของผู้ชี้แจงไม่ชัดดังนี้: "${query}"`,
-            'จงใช้ Google Search ค้นหาบุคคลจริงในประเทศไทย (ข้าราชการ ผู้บริหาร หน่วยงานรัฐ สส. สว. นักวิชาการ หรือผู้แทนภาคเอกชน) ที่ตรงหรือเสียงใกล้เคียงมากที่สุด 1 ถึง 5 คน',
-            'ตอบกลับเป็น JSON Array เท่านั้น ไม่มีคำอธิบายอื่น รูปแบบ:',
-            '[{"name":"คำนำหน้าชื่อ นามสกุล","role":"ตำแหน่งและหน่วยงานโดยย่อ"}]',
-            'กฎสำคัญ: ระบุเฉพาะชื่อบุคคลจริงที่พบจากผลค้นหา ห้ามเดาชื่อมั่วเอง ถ้าไม่พบเลยให้ตอบ []'
-        ].join('\n')
-        : [
-            'คุณเป็นผู้ช่วยเจ้าหน้าที่บันทึกการประชุมคณะกรรมาธิการสภาผู้แทนราษฎร ประเทศไทย',
-            `ผู้ใช้ได้ยินชื่อหรือเศษคำของผู้ชี้แจงไม่ชัดดังนี้: "${query}"`,
-            'จากความรู้เกี่ยวกับบุคคลสาธารณะ ข้าราชการระดับสูง ผู้บริหารหน่วยงานรัฐ สส. สว. และนักวิชาการในประเทศไทย รวมถึงการสะกดชื่อไทยที่ถูกต้องตามเสียงที่ใกล้เคียง',
-            'จงเสนอรายชื่อบุคคลที่ตรงหรือน่าจะเป็นไปได้มากที่สุด 1 ถึง 5 คน (พร้อมคำนำหน้าชื่อและสะกดภาษาไทยให้ถูกต้อง)',
-            'ตอบกลับเป็น JSON Array เท่านั้น ไม่มีคำอธิบายอื่น รูปแบบ:',
-            '[{"name":"คำนำหน้าชื่อ นามสกุล","role":"ตำแหน่ง/หน่วยงาน (แนะนำให้กดดูรูปยืนยัน)"}]',
-            'ถ้าไม่มั่นใจเลย ให้ช่วยถอดรูปสะกดชื่อไทยที่ถูกต้องที่เป็นไปได้ 1-3 แบบเพื่อนำไปกดปุ่มดูรูปเทียบหน้าได้ทันที'
-        ].join('\n');
-
-    const body = { model, store: false, input: prompt };
-    if (useGoogleSearch) body.tools = [{ type: 'google_search' }];
-
-    const res = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-        },
-        body: JSON.stringify(body)
-    });
-    const data = await res.json().catch(() => ({}));
-    return { ok: res.ok, status: res.status, data };
-}
-
-async function lookupSpeakerWithGeminiGoogle(query) {
-    const apiKey = getGeminiApiKey();
-    if (!apiKey) {
-        const err = new Error('ยังไม่ได้ตั้งค่า Gemini API Key (กดปุ่ม "Google" หรือ "ดูรูป" ฟรีได้เลย หรือใส่ Key ก่อน)');
-        err.code = 'NO_KEY';
-        throw err;
-    }
-    const cacheKey = query.replace(/\s+/g, ' ').trim().toLowerCase();
-    if (_speakerLookupCache.has(cacheKey)) {
-        const hit = _speakerLookupCache.get(cacheKey);
-        return { items: hit.items, usedSearch: hit.usedSearch, cached: true };
-    }
-
-    const model = getGeminiModel();
-
-    // Try live Google Search grounding first (Paid Tier); auto-fallback to Free Tier standard Gemini if quota=0
-    if (!_geminiSearchUnavailableOnKey) {
-        const first = await callGeminiLookup(apiKey, model, query, true);
-        if (first.ok) {
-            const items = parseLookupJsonResponse(first.data);
-            _speakerLookupCache.set(cacheKey, { items, usedSearch: true });
-            return { items, usedSearch: true, cached: false };
-        }
-        const msg = String(first.data?.error?.message || '');
-        const isSearchQuotaErr = first.status === 429 || first.status === 403 || /quota|billing|plan|grounding|google_search/i.test(msg);
-        if (!isSearchQuotaErr) {
-            throw new Error(msg || `HTTP ${first.status}`);
-        }
-        // Free Tier keys have 0 quota for google_search tool — remember and fall back cleanly to Free Tier AI
-        _geminiSearchUnavailableOnKey = true;
-    }
-
-    // Free Tier standard inference (no google_search tool — works 100% free!)
-    let fallback = await callGeminiLookup(apiKey, model, query, false);
-    if (!fallback.ok && model !== 'gemini-3.5-flash-lite') {
-        // Secondary fallback to lighter model if primary hit RPM limit
-        fallback = await callGeminiLookup(apiKey, 'gemini-3.5-flash-lite', query, false);
-    }
-    if (!fallback.ok) {
-        throw new Error(fallback.data?.error?.message || `HTTP ${fallback.status}`);
-    }
-    const items = parseLookupJsonResponse(fallback.data);
-    _speakerLookupCache.set(cacheKey, { items, usedSearch: false });
-    return { items, usedSearch: false, cached: false };
-}
-
 function openSpeakerLookupModal(opts = {}) {
     const { resolveParticipantId = null, initialQuery = '' } = opts;
     _lookupResolveParticipantId = resolveParticipantId;
     const banner = document.getElementById('lookup-resolve-banner');
     const bannerTxt = document.getElementById('lookup-resolve-text');
     const createPendingBtn = document.getElementById('lookup-create-pending-btn');
+    const applyTypedBtn = document.getElementById('lookup-apply-typed-btn');
     const inp = document.getElementById('lookup-query-input');
 
     if (resolveParticipantId !== null) {
         const p = participants.find(x => x.id === resolveParticipantId);
         if (banner && bannerTxt) {
-            bannerTxt.textContent = `กำลังแทนที่ชื่อจริงให้: ${p ? p.name : ''} (จะแก้ทุกบรรทัดในตอนนี้อัตโนมัติ)`;
+            bannerTxt.textContent = `กำลังแทนที่ชื่อจริงให้: ${p ? p.name : ''} (แก้ทุกบรรทัดในตอนนี้อัตโนมัติ)`;
             banner.classList.add('visible');
         }
         if (createPendingBtn) createPendingBtn.style.display = 'none';
+        if (applyTypedBtn) applyTypedBtn.style.display = '';
     } else {
         if (banner) banner.classList.remove('visible');
         if (createPendingBtn) createPendingBtn.style.display = '';
+        if (applyTypedBtn) applyTypedBtn.style.display = 'none';
     }
 
     setLookupStatus('');
-    renderLookupAiResults([]);
     if (inp) inp.value = initialQuery || '';
     renderLookupLocalMatches(initialQuery || '');
     openModal('speaker-lookup-modal');
@@ -6225,21 +6069,42 @@ document.getElementById('edit-name-open-lookup')?.addEventListener('click', () =
 document.getElementById('lookup-cancel-resolve-btn')?.addEventListener('click', () => {
     _lookupResolveParticipantId = null;
     document.getElementById('lookup-resolve-banner')?.classList.remove('visible');
-    const btn = document.getElementById('lookup-create-pending-btn');
-    if (btn) btn.style.display = '';
+    const createBtn = document.getElementById('lookup-create-pending-btn');
+    const applyBtn = document.getElementById('lookup-apply-typed-btn');
+    if (createBtn) createBtn.style.display = '';
+    if (applyBtn) applyBtn.style.display = 'none';
     renderLookupLocalMatches(document.getElementById('lookup-query-input')?.value || '');
 });
 document.getElementById('lookup-query-input')?.addEventListener('input', e => {
+    setLookupStatus('');
     renderLookupLocalMatches(e.target.value);
 });
 document.getElementById('lookup-query-input')?.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
         e.preventDefault();
-        if (_lookupResolveParticipantId === null) {
-            document.getElementById('lookup-ai-search-btn')?.click();
+        if (_lookupResolveParticipantId !== null) {
+            document.getElementById('lookup-apply-typed-btn')?.click();
         } else {
-            document.getElementById('lookup-ai-search-btn')?.click();
+            document.getElementById('lookup-google-web-btn')?.click();
         }
+    }
+});
+document.getElementById('lookup-paste-btn')?.addEventListener('click', async () => {
+    const inp = document.getElementById('lookup-query-input');
+    if (!inp) return;
+    try {
+        const clip = (await navigator.clipboard.readText()).replace(/\s+/g, ' ').trim();
+        if (clip) {
+            inp.value = clip;
+            setLookupStatus('');
+            renderLookupLocalMatches(clip);
+            inp.focus();
+        } else {
+            setLookupStatus('ไม่มีข้อความในคลิปบอร์ดครับ', true);
+        }
+    } catch (e) {
+        setLookupStatus('แตะค้างที่ช่องด้านบนเพื่อกด "วาง" ได้เลยครับ', true);
+        inp.focus();
     }
 });
 document.getElementById('lookup-create-pending-btn')?.addEventListener('click', () => {
@@ -6247,6 +6112,14 @@ document.getElementById('lookup-create-pending-btn')?.addEventListener('click', 
     const pendingCount = participants.filter(p => isPendingSpeakerName(p.name)).length + 1;
     const tag = `[รอชื่อ: ${raw || ('ผู้พูด ' + pendingCount)}]`;
     applyResolvedOrNewSpeaker(tag);
+});
+document.getElementById('lookup-apply-typed-btn')?.addEventListener('click', () => {
+    const raw = (document.getElementById('lookup-query-input')?.value || '').replace(/\s+/g, ' ').trim();
+    if (!raw) {
+        setLookupStatus('กรุณาพิมพ์หรือวางชื่อจริงก่อนกดแทนที่ครับ', true);
+        return;
+    }
+    applyResolvedOrNewSpeaker(raw);
 });
 document.getElementById('lookup-google-web-btn')?.addEventListener('click', () => {
     const q = (document.getElementById('lookup-query-input')?.value || '').trim();
@@ -6263,32 +6136,6 @@ document.getElementById('lookup-google-img-btn')?.addEventListener('click', () =
         return;
     }
     openGoogleImagesSearch(q);
-});
-document.getElementById('lookup-ai-search-btn')?.addEventListener('click', async () => {
-    const q = (document.getElementById('lookup-query-input')?.value || '').trim();
-    if (!q) {
-        setLookupStatus('พิมพ์เศษชื่อหรือหน่วยงาน เช่น "มานพ กรมส่งเสริม" ก่อนกดค้นครับ', true);
-        return;
-    }
-    const btn = document.getElementById('lookup-ai-search-btn');
-    if (btn) btn.disabled = true;
-    setLookupStatus('กำลังสืบชื่อผ่าน Gemini AI...');
-    try {
-        const { items, usedSearch, cached } = await lookupSpeakerWithGeminiGoogle(q);
-        renderLookupAiResults(items);
-        if (items.length) {
-            const modeNote = usedSearch ? 'Google Search สด' : 'โหมด AI ฟรี (กด "ดูรูป" เทียบหน้าเพื่อความชัวร์)';
-            setLookupStatus(cached
-                ? `พบ ${items.length} รายชื่อ (จากแคชในเครื่อง · 0 API)`
-                : `พบ ${items.length} รายชื่อ (${modeNote})`);
-        } else {
-            setLookupStatus('ยังไม่พบรายชื่อที่ตรงชัดเจน ลองกดปุ่ม "Google" หรือ "ดูรูป" ด้านบนครับ', true);
-        }
-    } catch (err) {
-        setLookupStatus(`สืบชื่อไม่สำเร็จ: ${err.message || 'ตรวจสอบ API Key หรือเน็ต'}`, true, err.code === 'NO_KEY');
-    } finally {
-        if (btn) btn.disabled = false;
-    }
 });
 
 function openAiKeyModal() {
@@ -6327,8 +6174,6 @@ document.getElementById('ai-key-save')?.addEventListener('click', () => {
     }
     safeStorage.setItem(GEMINI_KEY_STORAGE, key);
     safeStorage.setItem(GEMINI_MODEL_STORAGE, ALLOWED_GEMINI_MODELS.includes(model) ? model : 'gemini-4-hydrogen');
-    _geminiSearchUnavailableOnKey = false;
-    _speakerLookupCache.clear();
     refreshAiKeyButtonUI();
     if (msg) { msg.style.display = 'block'; msg.style.color = 'var(--accent-color)'; msg.textContent = 'บันทึก API Key ในเครื่องเรียบร้อยแล้ว!'; }
     setTimeout(() => closeModal('ai-key-modal'), 450);
