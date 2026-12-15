@@ -2893,12 +2893,13 @@
             </div>
             <input type="text" id="lookup-query-input" class="form-input" placeholder="พิมพ์เศษชื่อหรือหน่วยงาน เช่น มานพ สม กรมส่งเสริม..." autocomplete="off">
             <div class="lookup-actions-row">
-                <button class="btn-primary" id="lookup-create-pending-btn" type="button" style="flex:1;min-width:150px;">สร้าง [รอชื่อ] จดต่อทันที</button>
-                <button class="btn-secondary" id="lookup-ai-search-btn" type="button" style="flex:1;min-width:140px;border-color:var(--accent-border);background:var(--accent-bg);display:inline-flex;align-items:center;justify-content:center;gap:0.35rem;">
+                <button class="btn-primary" id="lookup-create-pending-btn" type="button" style="flex:1;min-width:140px;">สร้าง [รอชื่อ] จดต่อ</button>
+                <button class="btn-secondary" id="lookup-ai-search-btn" type="button" style="flex:1;min-width:130px;border-color:var(--accent-border);background:var(--accent-bg);display:inline-flex;align-items:center;justify-content:center;gap:0.35rem;">
                     <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
-                    <span>AI สืบชื่อ (Google)</span>
+                    <span>AI สืบชื่อ</span>
                 </button>
-                <button class="btn-secondary" id="lookup-google-img-btn" type="button" title="เปิดดูรูปใน Google Images (ฟรี ไม่ใช้ API)">ดูรูป Google</button>
+                <button class="btn-secondary" id="lookup-google-web-btn" type="button" title="เปิดค้น Google โดยตรง (ฟรี 0 API)">Google</button>
+                <button class="btn-secondary" id="lookup-google-img-btn" type="button" title="เปิดดูรูปใน Google Images (ฟรี 0 API)">ดูรูป</button>
             </div>
             <div id="lookup-status-bar" class="lookup-status"></div>
 
@@ -5878,7 +5879,8 @@ refreshAiKeyButtonUI();
 
 // ── Unknown Speaker Lookup (Pending [รอชื่อ] + Thai Fuzzy Local DB + Gemini Google Search Grounding) ──
 let _lookupResolveParticipantId = null;
-const _speakerLookupCache = new Map(); // queryLower -> [{ name, role }]
+const _speakerLookupCache = new Map(); // queryLower -> { items, usedSearch }
+let _geminiSearchUnavailableOnKey = false; // Auto-set when Free Tier key rejects google_search tool
 
 function setLookupStatus(text, isErr = false, showKeyShortcut = false) {
     const el = document.getElementById('lookup-status-bar');
@@ -5901,6 +5903,13 @@ function setLookupStatus(text, isErr = false, showKeyShortcut = false) {
         kBtn.addEventListener('click', openAiKeyModal);
         el.appendChild(kBtn);
     }
+}
+
+function openGoogleWebSearch(queryStr) {
+    const q = String(queryStr || '').trim();
+    if (!q) return;
+    const url = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 function openGoogleImagesSearch(queryStr) {
@@ -6070,27 +6079,46 @@ function renderLookupAiResults(items) {
     wrap.style.display = 'block';
 }
 
-async function lookupSpeakerWithGeminiGoogle(query) {
-    const apiKey = getGeminiApiKey();
-    if (!apiKey) {
-        const err = new Error('ยังไม่ได้ตั้งค่า Gemini API Key (กดปุ่ม "ดูรูป Google" ฟรี หรือใส่ Key ก่อน)');
-        err.code = 'NO_KEY';
-        throw err;
-    }
-    const cacheKey = query.replace(/\s+/g, ' ').trim().toLowerCase();
-    if (_speakerLookupCache.has(cacheKey)) {
-        return { items: _speakerLookupCache.get(cacheKey), cached: true };
-    }
+function parseLookupJsonResponse(data) {
+    const outputs = Array.isArray(data?.outputs) ? data.outputs : [];
+    const textPart = [...outputs].reverse().find(o => o && o.type === 'text' && typeof o.text === 'string');
+    const raw = (textPart?.text || '').trim();
+    const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    const arrMatch = cleaned.match(/\[[\s\S]*\]/);
+    if (!arrMatch) return [];
+    let parsed = [];
+    try { parsed = JSON.parse(arrMatch[0]); } catch (e) { parsed = []; }
+    return (Array.isArray(parsed) ? parsed : [])
+        .map(it => ({
+            name: String(it?.name || '').replace(/\s+/g, ' ').trim(),
+            role: String(it?.role || '').replace(/\s+/g, ' ').trim()
+        }))
+        .filter(it => it.name.length >= 4)
+        .slice(0, 5);
+}
 
-    const model = getGeminiModel();
-    const prompt = [
-        'คุณเป็นผู้ช่วยเจ้าหน้าที่บันทึกการประชุมคณะกรรมาธิการสภาผู้แทนราษฎร ประเทศไทย',
-        `ผู้ใช้ได้ยินชื่อหรือเศษคำของผู้ชี้แจงไม่ชัดดังนี้: "${query}"`,
-        'จงใช้ Google Search ค้นหาบุคคลจริงในประเทศไทย (ข้าราชการ ผู้บริหาร หน่วยงานรัฐ สส. สว. นักวิชาการ หรือผู้แทนภาคเอกชน) ที่ตรงหรือเสียงใกล้เคียงมากที่สุด 1 ถึง 5 คน',
-        'ตอบกลับเป็น JSON Array เท่านั้น ไม่มีคำอธิบายอื่น รูปแบบ:',
-        '[{"name":"คำนำหน้าชื่อ นามสกุล","role":"ตำแหน่งและหน่วยงานโดยย่อ"}]',
-        'กฎสำคัญ: ระบุเฉพาะชื่อบุคคลจริงที่พบจากผลค้นหา ห้ามเดาชื่อมั่วเอง ถ้าไม่พบเลยให้ตอบ []'
-    ].join('\n');
+async function callGeminiLookup(apiKey, model, query, useGoogleSearch) {
+    const prompt = useGoogleSearch
+        ? [
+            'คุณเป็นผู้ช่วยเจ้าหน้าที่บันทึกการประชุมคณะกรรมาธิการสภาผู้แทนราษฎร ประเทศไทย',
+            `ผู้ใช้ได้ยินชื่อหรือเศษคำของผู้ชี้แจงไม่ชัดดังนี้: "${query}"`,
+            'จงใช้ Google Search ค้นหาบุคคลจริงในประเทศไทย (ข้าราชการ ผู้บริหาร หน่วยงานรัฐ สส. สว. นักวิชาการ หรือผู้แทนภาคเอกชน) ที่ตรงหรือเสียงใกล้เคียงมากที่สุด 1 ถึง 5 คน',
+            'ตอบกลับเป็น JSON Array เท่านั้น ไม่มีคำอธิบายอื่น รูปแบบ:',
+            '[{"name":"คำนำหน้าชื่อ นามสกุล","role":"ตำแหน่งและหน่วยงานโดยย่อ"}]',
+            'กฎสำคัญ: ระบุเฉพาะชื่อบุคคลจริงที่พบจากผลค้นหา ห้ามเดาชื่อมั่วเอง ถ้าไม่พบเลยให้ตอบ []'
+        ].join('\n')
+        : [
+            'คุณเป็นผู้ช่วยเจ้าหน้าที่บันทึกการประชุมคณะกรรมาธิการสภาผู้แทนราษฎร ประเทศไทย',
+            `ผู้ใช้ได้ยินชื่อหรือเศษคำของผู้ชี้แจงไม่ชัดดังนี้: "${query}"`,
+            'จากความรู้เกี่ยวกับบุคคลสาธารณะ ข้าราชการระดับสูง ผู้บริหารหน่วยงานรัฐ สส. สว. และนักวิชาการในประเทศไทย รวมถึงการสะกดชื่อไทยที่ถูกต้องตามเสียงที่ใกล้เคียง',
+            'จงเสนอรายชื่อบุคคลที่ตรงหรือน่าจะเป็นไปได้มากที่สุด 1 ถึง 5 คน (พร้อมคำนำหน้าชื่อและสะกดภาษาไทยให้ถูกต้อง)',
+            'ตอบกลับเป็น JSON Array เท่านั้น ไม่มีคำอธิบายอื่น รูปแบบ:',
+            '[{"name":"คำนำหน้าชื่อ นามสกุล","role":"ตำแหน่ง/หน่วยงาน (แนะนำให้กดดูรูปยืนยัน)"}]',
+            'ถ้าไม่มั่นใจเลย ให้ช่วยถอดรูปสะกดชื่อไทยที่ถูกต้องที่เป็นไปได้ 1-3 แบบเพื่อนำไปกดปุ่มดูรูปเทียบหน้าได้ทันที'
+        ].join('\n');
+
+    const body = { model, store: false, input: prompt };
+    if (useGoogleSearch) body.tools = [{ type: 'google_search' }];
 
     const res = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
         method: 'POST',
@@ -6098,36 +6126,56 @@ async function lookupSpeakerWithGeminiGoogle(query) {
             'Content-Type': 'application/json',
             'x-goog-api-key': apiKey
         },
-        body: JSON.stringify({
-            model,
-            store: false,
-            input: prompt,
-            tools: [{ type: 'google_search' }]
-        })
+        body: JSON.stringify(body)
     });
-
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-        throw new Error(data?.error?.message || `HTTP ${res.status}`);
+    return { ok: res.ok, status: res.status, data };
+}
+
+async function lookupSpeakerWithGeminiGoogle(query) {
+    const apiKey = getGeminiApiKey();
+    if (!apiKey) {
+        const err = new Error('ยังไม่ได้ตั้งค่า Gemini API Key (กดปุ่ม "Google" หรือ "ดูรูป" ฟรีได้เลย หรือใส่ Key ก่อน)');
+        err.code = 'NO_KEY';
+        throw err;
+    }
+    const cacheKey = query.replace(/\s+/g, ' ').trim().toLowerCase();
+    if (_speakerLookupCache.has(cacheKey)) {
+        const hit = _speakerLookupCache.get(cacheKey);
+        return { items: hit.items, usedSearch: hit.usedSearch, cached: true };
     }
 
-    const outputs = Array.isArray(data.outputs) ? data.outputs : [];
-    const textPart = [...outputs].reverse().find(o => o && o.type === 'text' && typeof o.text === 'string');
-    const raw = (textPart?.text || '').trim();
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-    const arrMatch = cleaned.match(/\[[\s\S]*\]/);
-    if (!arrMatch) return { items: [], cached: false };
-    let parsed = [];
-    try { parsed = JSON.parse(arrMatch[0]); } catch (e) { parsed = []; }
-    const items = (Array.isArray(parsed) ? parsed : [])
-        .map(it => ({
-            name: String(it?.name || '').replace(/\s+/g, ' ').trim(),
-            role: String(it?.role || '').replace(/\s+/g, ' ').trim()
-        }))
-        .filter(it => it.name.length >= 4)
-        .slice(0, 5);
-    _speakerLookupCache.set(cacheKey, items);
-    return { items, cached: false };
+    const model = getGeminiModel();
+
+    // Try live Google Search grounding first (Paid Tier); auto-fallback to Free Tier standard Gemini if quota=0
+    if (!_geminiSearchUnavailableOnKey) {
+        const first = await callGeminiLookup(apiKey, model, query, true);
+        if (first.ok) {
+            const items = parseLookupJsonResponse(first.data);
+            _speakerLookupCache.set(cacheKey, { items, usedSearch: true });
+            return { items, usedSearch: true, cached: false };
+        }
+        const msg = String(first.data?.error?.message || '');
+        const isSearchQuotaErr = first.status === 429 || first.status === 403 || /quota|billing|plan|grounding|google_search/i.test(msg);
+        if (!isSearchQuotaErr) {
+            throw new Error(msg || `HTTP ${first.status}`);
+        }
+        // Free Tier keys have 0 quota for google_search tool — remember and fall back cleanly to Free Tier AI
+        _geminiSearchUnavailableOnKey = true;
+    }
+
+    // Free Tier standard inference (no google_search tool — works 100% free!)
+    let fallback = await callGeminiLookup(apiKey, model, query, false);
+    if (!fallback.ok && model !== 'gemini-3.5-flash-lite') {
+        // Secondary fallback to lighter model if primary hit RPM limit
+        fallback = await callGeminiLookup(apiKey, 'gemini-3.5-flash-lite', query, false);
+    }
+    if (!fallback.ok) {
+        throw new Error(fallback.data?.error?.message || `HTTP ${fallback.status}`);
+    }
+    const items = parseLookupJsonResponse(fallback.data);
+    _speakerLookupCache.set(cacheKey, { items, usedSearch: false });
+    return { items, usedSearch: false, cached: false };
 }
 
 function openSpeakerLookupModal(opts = {}) {
@@ -6200,6 +6248,14 @@ document.getElementById('lookup-create-pending-btn')?.addEventListener('click', 
     const tag = `[รอชื่อ: ${raw || ('ผู้พูด ' + pendingCount)}]`;
     applyResolvedOrNewSpeaker(tag);
 });
+document.getElementById('lookup-google-web-btn')?.addEventListener('click', () => {
+    const q = (document.getElementById('lookup-query-input')?.value || '').trim();
+    if (!q) {
+        setLookupStatus('พิมพ์เศษชื่อหรือหน่วยงานก่อนกดค้น Google ครับ', true);
+        return;
+    }
+    openGoogleWebSearch(q);
+});
 document.getElementById('lookup-google-img-btn')?.addEventListener('click', () => {
     const q = (document.getElementById('lookup-query-input')?.value || '').trim();
     if (!q) {
@@ -6216,14 +6272,17 @@ document.getElementById('lookup-ai-search-btn')?.addEventListener('click', async
     }
     const btn = document.getElementById('lookup-ai-search-btn');
     if (btn) btn.disabled = true;
-    setLookupStatus('กำลังค้น Google ผ่าน Gemini AI...');
+    setLookupStatus('กำลังสืบชื่อผ่าน Gemini AI...');
     try {
-        const { items, cached } = await lookupSpeakerWithGeminiGoogle(q);
+        const { items, usedSearch, cached } = await lookupSpeakerWithGeminiGoogle(q);
         renderLookupAiResults(items);
         if (items.length) {
-            setLookupStatus(cached ? `พบ ${items.length} รายชื่อ (จากแคชในเครื่อง · 0 API)` : `พบ ${items.length} รายชื่อที่ใกล้เคียง — กด "ดูรูป" เทียบหน้า หรือกดเลือกใช้ได้ทันที`);
+            const modeNote = usedSearch ? 'Google Search สด' : 'โหมด AI ฟรี (กด "ดูรูป" เทียบหน้าเพื่อความชัวร์)';
+            setLookupStatus(cached
+                ? `พบ ${items.length} รายชื่อ (จากแคชในเครื่อง · 0 API)`
+                : `พบ ${items.length} รายชื่อ (${modeNote})`);
         } else {
-            setLookupStatus('ยังไม่พบรายชื่อที่ตรงชัดเจน ลองเพิ่มคำว่าตำแหน่ง/หน่วยงาน หรือกด "ดูรูป Google"', true);
+            setLookupStatus('ยังไม่พบรายชื่อที่ตรงชัดเจน ลองกดปุ่ม "Google" หรือ "ดูรูป" ด้านบนครับ', true);
         }
     } catch (err) {
         setLookupStatus(`สืบชื่อไม่สำเร็จ: ${err.message || 'ตรวจสอบ API Key หรือเน็ต'}`, true, err.code === 'NO_KEY');
@@ -6268,6 +6327,8 @@ document.getElementById('ai-key-save')?.addEventListener('click', () => {
     }
     safeStorage.setItem(GEMINI_KEY_STORAGE, key);
     safeStorage.setItem(GEMINI_MODEL_STORAGE, ALLOWED_GEMINI_MODELS.includes(model) ? model : 'gemini-4-hydrogen');
+    _geminiSearchUnavailableOnKey = false;
+    _speakerLookupCache.clear();
     refreshAiKeyButtonUI();
     if (msg) { msg.style.display = 'block'; msg.style.color = 'var(--accent-color)'; msg.textContent = 'บันทึก API Key ในเครื่องเรียบร้อยแล้ว!'; }
     setTimeout(() => closeModal('ai-key-modal'), 450);
