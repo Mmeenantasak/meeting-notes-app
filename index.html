@@ -1308,6 +1308,315 @@
             text-align: left;
         }
         .menu-manage-btn:hover { background: var(--bg-subtle); }
+
+        /* ── Redesigned Settings Drawer (Clean iOS-Style Grouped Sections) ── */
+        .settings-drawer-hdr {
+            position: sticky;
+            top: 0;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.78rem 1rem;
+            background: var(--bg-overlay-solid);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+        .settings-drawer-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+        }
+        .settings-drawer-body {
+            padding: 0.85rem 0.9rem 1.4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+        }
+        .settings-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.42rem;
+        }
+        .settings-group-title {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 0 0.2rem;
+        }
+        .settings-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 13px;
+            overflow: hidden;
+        }
+        .settings-card-pad {
+            padding: 0.7rem 0.78rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            padding: 0.62rem 0.82rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .settings-row:last-child { border-bottom: none; }
+        .settings-row-sub {
+            display: flex;
+            flex-direction: column;
+            gap: 0.08rem;
+            min-width: 0;
+        }
+        .settings-row-hint {
+            font-size: 0.73rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+        }
+        .settings-nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            width: 100%;
+            padding: 0.68rem 0.82rem;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+        }
+        .settings-nav-item:last-child { border-bottom: none; }
+        .settings-nav-item:hover { background: var(--accent-bg); }
+        .settings-nav-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            min-width: 0;
+            flex: 1;
+        }
+        .settings-nav-left span:last-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .settings-chevron {
+            width: 14px;
+            height: 14px;
+            color: var(--text-secondary);
+            opacity: 0.65;
+            flex-shrink: 0;
+        }
+        .settings-acc {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 13px;
+            overflow: hidden;
+        }
+        .settings-acc > summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.68rem 0.82rem;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+            user-select: none;
+        }
+        .settings-acc > summary::-webkit-details-marker { display: none; }
+        .settings-acc > summary::after {
+            content: '▾';
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            transition: transform 0.15s;
+        }
+        .settings-acc[open] > summary {
+            border-bottom: 1px solid var(--border-color);
+        }
+        .settings-acc[open] > summary::after {
+            transform: rotate(180deg);
+        }
+        .settings-acc-body {
+            padding: 0.65rem 0.72rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .settings-quick-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.42rem;
+            width: 100%;
+            padding: 0.62rem 0.75rem;
+            border-radius: 11px;
+            border: 1px solid var(--accent-border);
+            background: var(--accent-bg);
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .settings-quick-btn:hover { filter: brightness(1.05); }
+        .settings-font-row {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .settings-font-row select { flex: 1; min-width: 0; }
+        .settings-stepper {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: var(--bg-panel-solid);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 2px;
+        }
+        .settings-stepper button {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: none !important;
+            background: transparent !important;
+            border-radius: 7px;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .settings-stepper button:hover { background: var(--bg-subtle) !important; }
+        .settings-stepper span {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        /* ── Pending Speaker Card & Speaker Lookup Modal ── */
+        .participant-box.pending-speaker,
+        .seat-card.pending-speaker {
+            border-style: dashed !important;
+            border-color: var(--accent-border) !important;
+            background: var(--accent-bg);
+        }
+        .pending-resolve-chip {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 1px 5px;
+            border-radius: 6px;
+            border: 1px solid var(--accent-border);
+            background: var(--bg-overlay-solid);
+            color: var(--accent-color);
+            font-size: 0.64rem;
+            font-weight: 700;
+            cursor: pointer;
+            z-index: 2;
+        }
+        .pending-resolve-chip:hover {
+            background: var(--accent-color);
+            color: var(--btn-text);
+        }
+        .lookup-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.5rem 0.7rem;
+            border-radius: 10px;
+            background: var(--accent-bg);
+            border: 1px dashed var(--accent-border);
+            font-size: 0.82rem;
+            color: var(--text-primary);
+        }
+        .lookup-banner.visible { display: flex; }
+        .lookup-actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .lookup-section-title {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin: 0.35rem 0 0.2rem;
+        }
+        .lookup-results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.42rem;
+            max-height: 36vh;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+        .lookup-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.55rem;
+            padding: 0.58rem 0.72rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+        }
+        .lookup-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .lookup-card-name {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+        .lookup-card-role {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 0.12rem;
+            word-break: break-word;
+        }
+        .lookup-card-btns {
+            display: flex;
+            align-items: center;
+            gap: 0.32rem;
+            flex-shrink: 0;
+        }
+        .lookup-status {
+            display: none;
+            font-size: 0.82rem;
+            padding: 0.48rem 0.68rem;
+            border-radius: 9px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .lookup-status.visible { display: flex; }
+        .lookup-status.err {
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.08);
+        }
         #signout-btn-menu {
             padding: 0.32rem 0.7rem;
             border-radius: 999px;
@@ -2277,6 +2586,9 @@
                         <button id="participants-search-clear" type="button" title="ล้างคำค้น" aria-label="ล้างคำค้น">&times;</button>
                     </div>
                     <div id="participants-controls">
+                        <button class="ctrl-btn" id="quick-lookup-speaker-btn" type="button" title="สืบชื่อผู้พูด / เพิ่มผู้พูดชั่วคราว (รอชื่อ)">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+                        </button>
                         <button class="ctrl-btn" id="quick-add-card-btn" type="button" title="เพิ่มชื่อผู้เข้าร่วม">
                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                         </button>
@@ -2332,122 +2644,178 @@
     </main>
 </div>
 
-<!-- Hamburger Menu -->
+<!-- Hamburger Menu (Redesigned Clean Grouped Settings Drawer) -->
 <div id="menu-overlay"></div>
 <div id="hamburger-menu">
-    <div class="menu-section">
-        <div class="menu-user">
-            <img id="menu-avatar" style="width:36px;height:36px;border-radius:50%;border:1px solid var(--border-color);object-fit:cover;display:none;" alt="">
-            <div class="menu-user-info">
-                <div id="menu-user-name" class="menu-user-name">User</div>
-                <div id="menu-user-email" class="menu-user-email"></div>
-            </div>
-            <button id="signout-btn-menu" type="button">SIGN OUT</button>
-        </div>
-        <button id="link-password-btn" class="menu-manage-btn" type="button" style="display:none;margin-top:0.55rem;margin-bottom:0;font-size:0.86rem;padding:0.48rem 0.7rem;">ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม</button>
+    <div class="settings-drawer-hdr">
+        <span class="settings-drawer-title">การตั้งค่าและเครื่องมือ</span>
+        <button id="menu-close-btn" class="modal-close" type="button" aria-label="ปิดเมนู">&times;</button>
     </div>
 
-    <div class="menu-section">
-        <div class="menu-label">การแสดงผล (Display)</div>
-        <div class="menu-row" style="padding-bottom:0.15rem;">
-            <span>ธีมสี (Theme)</span>
-        </div>
-        <div class="theme-pills" id="theme-pills">
-            <button type="button" class="theme-pill-btn" data-theme="dark">
-                <span class="theme-swatch" style="background:#141824;"></span>มืด
-            </button>
-            <button type="button" class="theme-pill-btn" data-theme="light">
-                <span class="theme-swatch" style="background:#F2F5FB;"></span>สว่าง
-            </button>
-            <button type="button" class="theme-pill-btn" data-theme="aqua" title="Pantone 14-4812 TCX Aqua Splash">
-                <span class="theme-swatch" style="background:#85CED1;"></span>Aqua
-            </button>
-            <button type="button" class="theme-pill-btn" data-theme="paper" title="Warm Paper — โทนครีมกระดาษ & เขียวมะกอกถนอมสายตา">
-                <span class="theme-swatch" style="background:#F8F0DD;border:1.5px solid #4C7424;"></span>ครีมกระดาษ
-            </button>
-        </div>
-        <div style="margin:0.45rem 0 0.55rem;">
-            <div class="menu-row" style="padding:0.2rem 0 0.3rem;">
-                <span>ฟอนต์ (Font)</span>
-            </div>
-            <select id="font-family-select" class="form-input" style="padding:0.42rem 0.65rem;margin-bottom:0.4rem;">
-                <option value="Sarabun">Sarabun (สารบรรณ — ทางการ)</option>
-                <option value="IBM Plex Sans Thai">IBM Plex Sans Thai (คมชัด มินิมอล)</option>
-                <option value="Noto Sans Thai">Noto Sans Thai (สะอาด สบายตา)</option>
-                <option value="Anuphan">Anuphan (อนุพันธ์ — โมเดิร์น)</option>
-                <option value="Prompt">Prompt (พร้อม — โค้งมน)</option>
-                <option value="Kanit">Kanit (คณิต — ตัวชัดเด่น)</option>
-                <option value="K2D">K2D (กึ่งทางการ สระชัด)</option>
-                <option value="system">ฟอนต์เครื่อง (System — ลื่นสุด)</option>
-            </select>
-            <div style="display:flex;gap:0.35rem;align-items:center;">
-                <button type="button" id="custom-font-upload-btn" class="btn-secondary" style="flex:1;font-size:0.82rem;padding:0.38rem 0.55rem;display:inline-flex;align-items:center;justify-content:center;gap:0.35rem;">
-                    <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-                    <span>เพิ่มฟอนต์จากเครื่อง (.ttf/.woff2)</span>
-                </button>
-                <button type="button" id="custom-font-clear-btn" class="btn-secondary" style="display:none;font-size:0.8rem;padding:0.38rem 0.55rem;color:#ef4444;border-color:rgba(239,68,68,0.4);" title="ลบฟอนต์ที่เพิ่มจากเครื่อง">ลบ</button>
-                <input type="file" id="custom-font-input" accept=".ttf,.otf,.woff2,.woff" style="display:none;">
-            </div>
-        </div>
-        <div class="menu-row">
-            <span>รูปแบบหน้าจอ</span>
-            <div style="display:flex;gap:0.35rem;">
-                <button class="btn-secondary" id="layout-toggle-btn" type="button" style="font-size:0.8rem;padding:0.3rem 0.65rem;">NORMAL</button>
-                <button class="btn-secondary" id="ratio-toggle" type="button" style="font-size:0.8rem;padding:0.3rem 0.65rem;">AUTO</button>
-            </div>
-        </div>
-        <div class="menu-row">
-            <span title="ใช้พื้นหลังทึบ ฟอนต์ระบบในช่องพิมพ์ และพับบรรทัดเก่าเร็วขึ้น (เปิดอัตโนมัติเฉพาะบน iPhone)">โหมดพิมพ์ลื่น (iPhone)</span>
-            <button class="btn-secondary" id="iphone-lite-toggle" type="button" style="font-size:0.8rem;padding:0.3rem 0.65rem;">ปิด</button>
-        </div>
-        <div style="margin-top:0.5rem;">
-            <div class="menu-label">ขนาดตัวอักษร</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
-                <span style="font-size:0.9rem;font-weight:500;color:var(--text-secondary);">เนื้อหา (Text)</span>
-                <div style="display:flex;gap:0.35rem;align-items:center;">
-                    <button class="btn-secondary" id="text-zoom-dec" type="button" style="width:30px;height:30px;padding:0;">−</button>
-                    <span id="text-zoom-display" style="font-family:'DM Mono',monospace;font-size:0.82rem;width:42px;text-align:center;">100%</span>
-                    <button class="btn-secondary" id="text-zoom-inc" type="button" style="width:30px;height:30px;padding:0;">+</button>
+    <div class="settings-drawer-body">
+        <!-- Account Card -->
+        <div class="settings-card">
+            <div class="settings-card-pad">
+                <div class="menu-user">
+                    <img id="menu-avatar" style="width:36px;height:36px;border-radius:50%;border:1px solid var(--border-color);object-fit:cover;display:none;" alt="">
+                    <div class="menu-user-info">
+                        <div id="menu-user-name" class="menu-user-name">User</div>
+                        <div id="menu-user-email" class="menu-user-email"></div>
+                    </div>
+                    <button id="signout-btn-menu" type="button">SIGN OUT</button>
                 </div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:0.9rem;font-weight:500;color:var(--text-secondary);">รายชื่อ (Names)</span>
-                <div style="display:flex;gap:0.35rem;align-items:center;">
-                    <button class="btn-secondary" id="list-zoom-dec" type="button" style="width:30px;height:30px;padding:0;">−</button>
-                    <span id="list-zoom-display" style="font-family:'DM Mono',monospace;font-size:0.82rem;width:42px;text-align:center;">100%</span>
-                    <button class="btn-secondary" id="list-zoom-inc" type="button" style="width:30px;height:30px;padding:0;">+</button>
-                </div>
+                <button id="link-password-btn" class="menu-manage-btn" type="button" style="display:none;margin:0;font-size:0.84rem;padding:0.46rem 0.68rem;">ตั้งรหัสผ่านสำหรับแอปหน้าจอโฮม</button>
             </div>
         </div>
-    </div>
 
-    <div class="menu-section">
-        <div class="menu-label">เครื่องมือรายชื่อและข้อความ</div>
-        <div class="menu-grid">
-            <button class="menu-btn" id="add-btn" type="button">+ เพิ่มชื่อ</button>
-            <button class="menu-btn" id="bulk-add-btn" type="button">วางหลายชื่อ</button>
-            <button class="menu-btn full with-ico" id="ai-smart-add-btn" type="button" style="border-color:var(--accent-border);background:var(--accent-bg);">
-                <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg>
+        <!-- Group 1: Quick Actions -->
+        <div class="settings-group">
+            <div class="settings-group-title">เครื่องมือจดด่วน</div>
+            <button class="settings-quick-btn" id="open-speaker-lookup-btn" type="button">
+                <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+                <span>สืบชื่อผู้พูด (AI / Google) · เพิ่มรอชื่อ</span>
+            </button>
+            <button class="settings-quick-btn" id="ai-smart-add-btn" type="button" style="background:transparent;border-color:var(--border-color);">
+                <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
                 <span>AI สกัดรายชื่อ (รูปภาพ / ข้อความสแกน)</span>
             </button>
-            <button class="menu-btn" id="import-excel-btn" type="button">นำเข้า Excel</button>
-            <button class="menu-btn" id="copy-names-btn" type="button">คัดลอกรายชื่อ</button>
-            <button class="menu-btn" id="save-list-btn" type="button">บันทึกกลุ่มชื่อ</button>
-            <button class="menu-btn" id="load-list-btn" type="button">โหลดกลุ่มชื่อ</button>
-            <button class="menu-btn" id="copy-text-btn" type="button">คัดลอกบันทึก</button>
-            <button class="menu-btn" id="download-btn" type="button">ส่งออก .doc</button>
-            <button class="menu-btn full danger" id="clear-text-btn" type="button">ล้างข้อความในตอนนี้</button>
-            <input type="file" id="excel-input" accept=".xlsx,.xls" style="display:none;">
+            <div class="menu-grid">
+                <button class="menu-btn" id="download-btn" type="button">ส่งออก .doc</button>
+                <button class="menu-btn" id="copy-text-btn" type="button">คัดลอกบันทึก</button>
+                <button class="menu-btn" id="add-btn" type="button">+ เพิ่มชื่อ</button>
+                <button class="menu-btn" id="bulk-add-btn" type="button">วางหลายชื่อ</button>
+            </div>
         </div>
-    </div>
 
-    <div class="menu-section">
-        <div class="menu-label">ฐานข้อมูลและประวัติ</div>
-        <button class="menu-manage-btn" id="open-history-btn" type="button">ประวัติการประชุม</button>
-        <button class="menu-manage-btn" id="open-people-db-btn" type="button">จัดการฐานข้อมูลรายชื่อบุคคล</button>
-        <button class="menu-manage-btn" id="open-committee-db-btn" type="button">จัดการคณะกรรมาธิการ</button>
-        <button class="menu-manage-btn" id="open-ai-key-btn" type="button" style="margin-top:0.35rem;">ตั้งค่า Gemini API Key (สำหรับ AI สกัดชื่อ)</button>
-        <button class="menu-manage-btn" id="recover-data-btn" type="button" style="margin-top:0.35rem;">กู้คืนข้อมูลตกค้าง (Recovery)</button>
+        <!-- Group 2: Display & Reading -->
+        <div class="settings-group">
+            <div class="settings-group-title">การแสดงผลและการอ่าน</div>
+            <div class="settings-card">
+                <div class="settings-card-pad" style="border-bottom:1px solid var(--border-color);">
+                    <div style="font-size:0.84rem;font-weight:600;color:var(--text-secondary);">ธีมสี (Theme)</div>
+                    <div class="theme-pills" id="theme-pills" style="margin:0;">
+                        <button type="button" class="theme-pill-btn" data-theme="dark">
+                            <span class="theme-swatch" style="background:#141824;"></span>มืด
+                        </button>
+                        <button type="button" class="theme-pill-btn" data-theme="light">
+                            <span class="theme-swatch" style="background:#F2F5FB;"></span>สว่าง
+                        </button>
+                        <button type="button" class="theme-pill-btn" data-theme="aqua" title="Pantone 14-4812 TCX Aqua Splash">
+                            <span class="theme-swatch" style="background:#85CED1;"></span>Aqua
+                        </button>
+                        <button type="button" class="theme-pill-btn" data-theme="paper" title="Warm Paper — โทนครีมกระดาษ & เขียวมะกอกถนอมสายตา">
+                            <span class="theme-swatch" style="background:#F8F0DD;border:1.5px solid #4C7424;"></span>ครีมกระดาษ
+                        </button>
+                    </div>
+                    <div style="font-size:0.84rem;font-weight:600;color:var(--text-secondary);margin-top:0.2rem;">ฟอนต์ (Font)</div>
+                    <div class="settings-font-row">
+                        <select id="font-family-select" class="form-input" style="padding:0.4rem 0.6rem;">
+                            <option value="Sarabun">Sarabun (สารบรรณ — ทางการ)</option>
+                            <option value="IBM Plex Sans Thai">IBM Plex Sans Thai (คมชัด มินิมอล)</option>
+                            <option value="Noto Sans Thai">Noto Sans Thai (สะอาด สบายตา)</option>
+                            <option value="Anuphan">Anuphan (อนุพันธ์ — โมเดิร์น)</option>
+                            <option value="Prompt">Prompt (พร้อม — โค้งมน)</option>
+                            <option value="Kanit">Kanit (คณิต — ตัวชัดเด่น)</option>
+                            <option value="K2D">K2D (กึ่งทางการ สระชัด)</option>
+                            <option value="system">ฟอนต์เครื่อง (System — ลื่นสุด)</option>
+                        </select>
+                        <button type="button" id="custom-font-upload-btn" class="btn-secondary" style="padding:0.42rem 0.55rem;flex-shrink:0;display:inline-flex;align-items:center;gap:0.25rem;" title="เพิ่มฟอนต์จากเครื่อง (.ttf / .otf / .woff2)">
+                            <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                            <span>เพิ่ม</span>
+                        </button>
+                        <button type="button" id="custom-font-clear-btn" class="btn-secondary" style="display:none;font-size:0.78rem;padding:0.42rem 0.5rem;color:#ef4444;border-color:rgba(239,68,68,0.4);flex-shrink:0;" title="ลบฟอนต์ที่เพิ่มจากเครื่อง">ลบ</button>
+                        <input type="file" id="custom-font-input" accept=".ttf,.otf,.woff2,.woff" style="display:none;">
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <span>ขนาดเนื้อหา</span>
+                    <div class="settings-stepper">
+                        <button class="btn-secondary" id="text-zoom-dec" type="button" aria-label="ลดขนาดเนื้อหา">−</button>
+                        <span id="text-zoom-display">100%</span>
+                        <button class="btn-secondary" id="text-zoom-inc" type="button" aria-label="เพิ่มขนาดเนื้อหา">+</button>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <span>ขนาดรายชื่อ</span>
+                    <div class="settings-stepper">
+                        <button class="btn-secondary" id="list-zoom-dec" type="button" aria-label="ลดขนาดรายชื่อ">−</button>
+                        <span id="list-zoom-display">100%</span>
+                        <button class="btn-secondary" id="list-zoom-inc" type="button" aria-label="เพิ่มขนาดรายชื่อ">+</button>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <span>รูปแบบหน้าจอ</span>
+                    <div style="display:flex;gap:0.32rem;">
+                        <button class="btn-secondary" id="layout-toggle-btn" type="button" style="font-size:0.78rem;padding:0.28rem 0.6rem;">NORMAL</button>
+                        <button class="btn-secondary" id="ratio-toggle" type="button" style="font-size:0.78rem;padding:0.28rem 0.6rem;">AUTO</button>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-row-sub">
+                        <span>โหมดพิมพ์ลื่น (iPhone)</span>
+                        <span class="settings-row-hint">พับบรรทัดเก่า + พื้นหลังทึบ + ฟอนต์ระบบ</span>
+                    </div>
+                    <button class="menu-toggle" id="iphone-lite-toggle" type="button" role="switch" aria-checked="false" aria-label="เปิดหรือปิดโหมดพิมพ์ลื่นสำหรับ iPhone"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Group 3: Secondary Tools (Collapsible to keep drawer uncluttered) -->
+        <details class="settings-acc">
+            <summary>จัดการรายชื่อและไฟล์เพิ่มเติม</summary>
+            <div class="settings-acc-body">
+                <div class="menu-grid">
+                    <button class="menu-btn" id="import-excel-btn" type="button">นำเข้า Excel</button>
+                    <button class="menu-btn" id="copy-names-btn" type="button">คัดลอกรายชื่อ</button>
+                    <button class="menu-btn" id="save-list-btn" type="button">บันทึกกลุ่มชื่อ</button>
+                    <button class="menu-btn" id="load-list-btn" type="button">โหลดกลุ่มชื่อ</button>
+                    <button class="menu-btn full danger" id="clear-text-btn" type="button">ล้างข้อความในตอนนี้</button>
+                </div>
+                <input type="file" id="excel-input" accept=".xlsx,.xls" style="display:none;">
+            </div>
+        </details>
+
+        <!-- Group 4: Database & System -->
+        <div class="settings-group">
+            <div class="settings-group-title">ฐานข้อมูลและระบบ</div>
+            <div class="settings-card">
+                <button class="settings-nav-item" id="open-history-btn" type="button">
+                    <span class="settings-nav-left">
+                        <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>ประวัติการประชุม</span>
+                    </span>
+                    <svg class="settings-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                </button>
+                <button class="settings-nav-item" id="open-people-db-btn" type="button">
+                    <span class="settings-nav-left">
+                        <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+                        <span>ฐานข้อมูลรายชื่อบุคคล</span>
+                    </span>
+                    <svg class="settings-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                </button>
+                <button class="settings-nav-item" id="open-committee-db-btn" type="button">
+                    <span class="settings-nav-left">
+                        <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z"/></svg>
+                        <span>ฐานข้อมูลคณะกรรมาธิการ</span>
+                    </span>
+                    <svg class="settings-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                </button>
+                <button class="settings-nav-item" id="open-ai-key-btn" type="button">
+                    <span class="settings-nav-left">
+                        <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>
+                        <span>ตั้งค่า Gemini API Key</span>
+                    </span>
+                    <svg class="settings-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                </button>
+                <button class="settings-nav-item" id="recover-data-btn" type="button">
+                    <span class="settings-nav-left">
+                        <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182"/></svg>
+                        <span>กู้คืนข้อมูลตกค้าง (Recovery)</span>
+                    </span>
+                    <svg class="settings-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -2491,12 +2859,61 @@
     <div class="modal-box" style="max-width:500px;height:78vh;">
         <div class="modal-header"><h3 id="edit-name-modal-title">เลือกหรือเพิ่มชื่อ</h3><button class="modal-close" type="button" data-close="edit-name-modal">&times;</button></div>
         <div class="modal-body" style="display:flex;flex-direction:column;gap:0.55rem;min-height:0;">
-            <input type="text" id="edit-name-input" class="form-input" placeholder="พิมพ์ค้นหาหรือใส่ชื่อใหม่..." autocomplete="off">
+            <input type="text" id="edit-name-input" class="form-input" placeholder="พิมพ์ค้นหา (รองรับเสียงคล้าย) หรือใส่ชื่อใหม่..." autocomplete="off">
+            <label id="edit-name-replace-wrap" style="display:none;align-items:center;gap:0.45rem;font-size:0.84rem;color:var(--text-secondary);cursor:pointer;">
+                <input type="checkbox" id="edit-name-replace-cb" checked style="width:16px;height:16px;accent-color:var(--accent-color);">
+                <span>แทนที่ชื่อเดิมในบันทึกตอนนี้ทุกบรรทัดด้วย</span>
+            </label>
             <div id="autocomplete-list"></div>
         </div>
+        <div class="modal-footer" style="justify-content:space-between;">
+            <button class="btn-secondary" type="button" id="edit-name-open-lookup" style="display:inline-flex;align-items:center;gap:0.35rem;">
+                <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+                <span>สืบชื่อ AI / Google</span>
+            </button>
+            <div style="display:flex;gap:0.45rem;">
+                <button class="btn-secondary" type="button" data-close="edit-name-modal">ยกเลิก</button>
+                <button class="btn-primary" type="button" id="edit-name-save">เลือก / บันทึก</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Unknown Speaker Lookup & Pending Placeholder Modal -->
+<div id="speaker-lookup-modal" class="modal-overlay hidden" style="z-index:720;">
+    <div class="modal-box" style="max-width:540px;max-height:86vh;">
+        <div class="modal-header">
+            <h3 id="speaker-lookup-title">สืบชื่อผู้พูด / เพิ่มผู้พูดชั่วคราว</h3>
+            <button class="modal-close" type="button" data-close="speaker-lookup-modal">&times;</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:0.6rem;min-height:0;">
+            <div id="lookup-resolve-banner" class="lookup-banner">
+                <span id="lookup-resolve-text"></span>
+                <button id="lookup-cancel-resolve-btn" class="btn-secondary" type="button" style="padding:0.18rem 0.5rem;font-size:0.74rem;">ยกเลิกโหมดแทนที่</button>
+            </div>
+            <input type="text" id="lookup-query-input" class="form-input" placeholder="พิมพ์เศษชื่อหรือหน่วยงาน เช่น มานพ สม กรมส่งเสริม..." autocomplete="off">
+            <div class="lookup-actions-row">
+                <button class="btn-primary" id="lookup-create-pending-btn" type="button" style="flex:1;min-width:150px;">สร้าง [รอชื่อ] จดต่อทันที</button>
+                <button class="btn-secondary" id="lookup-ai-search-btn" type="button" style="flex:1;min-width:140px;border-color:var(--accent-border);background:var(--accent-bg);display:inline-flex;align-items:center;justify-content:center;gap:0.35rem;">
+                    <svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+                    <span>AI สืบชื่อ (Google)</span>
+                </button>
+                <button class="btn-secondary" id="lookup-google-img-btn" type="button" title="เปิดดูรูปใน Google Images (ฟรี ไม่ใช้ API)">ดูรูป Google</button>
+            </div>
+            <div id="lookup-status-bar" class="lookup-status"></div>
+
+            <div id="lookup-local-wrap" style="display:none;">
+                <div class="lookup-section-title">พบในฐานข้อมูลเดิม (ฟรี · ตรงตามเสียงคล้าย)</div>
+                <div id="lookup-local-results" class="lookup-results-list"></div>
+            </div>
+
+            <div id="lookup-ai-wrap" style="display:none;">
+                <div class="lookup-section-title">ผลการสืบชื่อจาก Google (AI)</div>
+                <div id="lookup-ai-results" class="lookup-results-list"></div>
+            </div>
+        </div>
         <div class="modal-footer">
-            <button class="btn-secondary" type="button" data-close="edit-name-modal">ยกเลิก</button>
-            <button class="btn-primary" type="button" id="edit-name-save">เลือก / บันทึก</button>
+            <button class="btn-secondary" type="button" data-close="speaker-lookup-modal">ปิด</button>
         </div>
     </div>
 </div>
@@ -3136,14 +3553,90 @@ function applyIPhoneLiteMode(enabled, persist = false) {
     if (persist) safeStorage.setItem('mn_iphone_lite', isIPhoneLiteMode ? '1' : '0');
     const btn = document.getElementById('iphone-lite-toggle');
     if (btn) {
-        btn.textContent = isIPhoneLiteMode ? 'เปิด' : 'ปิด';
-        btn.classList.toggle('active', isIPhoneLiteMode);
+        btn.classList.toggle('on', isIPhoneLiteMode);
+        btn.setAttribute('aria-checked', isIPhoneLiteMode ? 'true' : 'false');
     }
     if (isIPhoneLiteMode && !_userExpandedFullTranscript) {
         foldOldTranscriptLines({ preserveCaret: false });
     } else {
         updateTranscriptFoldBarUI();
     }
+}
+
+// ── Thai Phonetic / Fuzzy Search (0ms in-memory, never touches typing path) ──
+function thaiPhoneticKey(str) {
+    if (!str) return '';
+    let s = String(str).toLowerCase().trim();
+    // Drop Thai silent karan clusters (e.g. ฐ์, ตร์, ร์) & tone/diacritic marks
+    s = s.replace(/[ก-ฮ][\u0E31\u0E34-\u0E3A]?\u0E4C/g, '')
+         .replace(/[\u0E47-\u0E4E\u200B.\-_'"()\[\]]/g, '')
+         .replace(/ัญ/g, 'ัน')
+         .replace(/รร/g, 'ัน')
+         .replace(/[ขฃคฅฆ]/g, 'ค')
+         .replace(/[ฉชฌ]/g, 'ช')
+         .replace(/[ซศษส]/g, 'ส')
+         .replace(/[ฎฏดตฐฑฒถทธ]/g, 'ด')
+         .replace(/[ณน]/g, 'น')
+         .replace(/[ผพภ]/g, 'พ')
+         .replace(/[ญย]/g, 'ย')
+         .replace(/[รลฬฤ]/g, 'ล')
+         .replace(/[ไใ]/g, 'ไ')
+         .replace(/[ีิ]/g, 'ิ')
+         .replace(/[ูุ]/g, 'ุ')
+         .replace(/[ืึ]/g, 'ึ')
+         .replace(/[เแ]/g, 'เ')
+         .replace(/[ัา]/g, 'า')
+         .replace(/([ก-ฮ])\1+/g, '$1')
+         .replace(/\s+/g, ' ');
+    return s;
+}
+
+function matchesThaiFuzzy(target, query) {
+    const q = String(query || '').trim().toLowerCase();
+    if (!q) return true;
+    const t = String(target || '').toLowerCase();
+    if (t.includes(q)) return true;
+    const tokens = q.split(/\s+/).filter(Boolean);
+    if (tokens.length > 1 && tokens.every(tok => t.includes(tok))) return true;
+    const pt = thaiPhoneticKey(t);
+    const ptCompact = pt.replace(/\s+/g, '');
+    return tokens.every(tok => {
+        const pq = thaiPhoneticKey(tok).replace(/\s+/g, '');
+        return !pq || pt.includes(pq) || ptCompact.includes(pq);
+    });
+}
+
+// ── Pending Speaker Helpers & Lossless Replace-All Across Full Transcript ──
+function isPendingSpeakerName(name) {
+    return typeof name === 'string' && /^\[รอชื่อ:/.test(name.trim());
+}
+
+function extractPendingHint(name) {
+    const m = String(name || '').trim().match(/^\[รอชื่อ:\s*(.+?)\]$/);
+    return m ? m[1].trim() : String(name || '').trim();
+}
+
+function replaceSpeakerNameInTranscript(oldName, newName) {
+    const o = String(oldName || '').trim();
+    const n = String(newName || '').trim();
+    if (!o || !n || o === n) return 0;
+    const full = getFullTranscriptText();
+    if (!full || !full.includes(o)) return 0;
+    const escaped = o.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    let count = 0;
+    // Replace speaker line prefixes + any exact [รอชื่อ: ...] tag occurrences
+    const rx = isPendingSpeakerName(o)
+        ? new RegExp(escaped, 'g')
+        : new RegExp(`(^|\\n)${escaped}(\\s*:)`, 'g');
+    const updated = isPendingSpeakerName(o)
+        ? full.replace(rx, () => { count++; return n; })
+        : full.replace(rx, (_, p1, p2) => { count++; return `${p1}${n}${p2}`; });
+    if (count > 0) {
+        setFullTranscriptText(updated, { autoFold: !_userExpandedFullTranscript, resetExpandChoice: false });
+        markUnsaved();
+        debouncedSavePart();
+    }
+    return count;
 }
 
 document.getElementById('iphone-lite-toggle')?.addEventListener('click', () => {
@@ -3662,6 +4155,7 @@ hamburgerBtn.addEventListener('click', e => {
     menuOverlay.classList.toggle('open');
 });
 menuOverlay.addEventListener('click', closeMenu);
+document.getElementById('menu-close-btn')?.addEventListener('click', closeMenu);
 function closeMenu() {
     hamburgerMenu.classList.remove('open');
     menuOverlay.classList.remove('open');
@@ -4324,6 +4818,7 @@ function buildRow(zone, rowIdx) {
         const p = participants.find(x => x.id === pid);
         if (p) {
             card.classList.add('filled');
+            if (isPendingSpeakerName(p.name)) card.classList.add('pending-speaker');
             card.title = p.name;
             const n = document.createElement('span'); n.className = 'seat-name'; n.textContent = p.name;
             card.appendChild(n);
@@ -4642,20 +5137,34 @@ function renderParticipants() {
         return;
     }
 
-    const q = (document.getElementById('participants-search')?.value || '').trim().toLowerCase();
+    const q = (document.getElementById('participants-search')?.value || '').trim();
 
     participants.forEach(p => {
         const box = document.createElement('div');
-        box.className = 'participant-box';
+        const isPending = isPendingSpeakerName(p.name);
+        box.className = 'participant-box' + (isPending ? ' pending-speaker' : '');
         box.dataset.id = p.id;
         box.title = p.name;
         if (p.id === activeParticipantId) box.classList.add('active');
-        if (q && !p.name.toLowerCase().includes(q)) box.style.display = 'none';
+        if (q && !matchesThaiFuzzy(p.name, q)) box.style.display = 'none';
 
         const nameEl = document.createElement('h3');
         nameEl.textContent = p.name;
-
         box.appendChild(nameEl);
+
+        if (isPending) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'pending-resolve-chip card-action-icon';
+            chip.textContent = 'สืบชื่อ';
+            chip.title = 'ค้นหาชื่อจริงและแทนที่ทุกบรรทัดในตอนนี้';
+            chip.addEventListener('click', ev => {
+                ev.stopPropagation();
+                openSpeakerLookupModal({ resolveParticipantId: p.id, initialQuery: extractPendingHint(p.name) });
+            });
+            box.appendChild(chip);
+        }
+
         grid.appendChild(box);
     });
 
@@ -5120,11 +5629,11 @@ const participantSearchInput = document.getElementById('participants-search');
 const participantSearchClear = document.getElementById('participants-search-clear');
 
 function filterParticipantsGrid() {
-    const q = participantSearchInput.value.trim().toLowerCase();
+    const q = participantSearchInput.value.trim();
     participantSearchClear.classList.toggle('visible', q.length > 0);
     document.querySelectorAll('#participants-grid .participant-box').forEach(box => {
-        const name = box.querySelector('h3')?.textContent?.toLowerCase() || '';
-        box.style.display = (!q || name.includes(q)) ? '' : 'none';
+        const name = box.querySelector('h3')?.textContent || '';
+        box.style.display = (!q || matchesThaiFuzzy(name, q)) ? '' : 'none';
     });
     syncSortableDisabled();
 }
@@ -5133,14 +5642,14 @@ participantSearchInput.addEventListener('input', filterParticipantsGrid);
 participantSearchInput.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
         e.preventDefault();
-        const q = participantSearchInput.value.trim().toLowerCase();
-        const match = q ? participants.find(p => p.name.toLowerCase().includes(q)) : participants[0];
+        const q = participantSearchInput.value.trim();
+        const match = q ? participants.find(p => matchesThaiFuzzy(p.name, q)) : participants[0];
         if (match) {
             participantSearchInput.value = '';
             filterParticipantsGrid();
             selectParticipant(match.id);
         } else if (q) {
-            toast('ไม่พบชื่อที่ตรงกัน กดปุ่ม + เพื่อเพิ่มชื่อใหม่', 'info');
+            openSpeakerLookupModal({ initialQuery: q });
         }
     } else if (e.key === 'Escape') {
         participantSearchInput.value = '';
@@ -5161,14 +5670,21 @@ let autocompleteContext = null;
 function openEditName(id, name) {
     editingParticipantId = id;
     autocompleteContext = null;
-    document.getElementById('edit-name-modal-title').textContent = id !== null ? 'แก้ไขชื่อผู้เข้าร่วม' : 'เพิ่มผู้เข้าร่วม';
-    document.getElementById('edit-name-input').value = name || '';
+    const isExistingPerson = (id !== null && !(typeof id === 'string' && id.startsWith('seat:')));
+    document.getElementById('edit-name-modal-title').textContent = isExistingPerson ? 'แก้ไขชื่อผู้เข้าร่วม' : 'เพิ่มผู้เข้าร่วม';
+    document.getElementById('edit-name-input').value = isPendingSpeakerName(name) ? extractPendingHint(name) : (name || '');
+    const repWrap = document.getElementById('edit-name-replace-wrap');
+    const repCb = document.getElementById('edit-name-replace-cb');
+    if (repWrap && repCb) {
+        repWrap.style.display = isExistingPerson ? 'flex' : 'none';
+        repCb.checked = isExistingPerson;
+    }
     openModal('edit-name-modal');
     setTimeout(() => { document.getElementById('edit-name-input').focus(); showAutocomplete(); }, 60);
 }
 
 function showAutocomplete() {
-    const val = document.getElementById('edit-name-input').value.trim().toLowerCase();
+    const val = document.getElementById('edit-name-input').value.trim();
     const list = document.getElementById('autocomplete-list');
     list.innerHTML = '';
 
@@ -5184,8 +5700,8 @@ function showAutocomplete() {
             items = allNamesCache.slice(0, 20).map(name => ({name, inMeeting: inMeetingSet.has(name.toLowerCase())}));
         }
     } else {
-        const inMeeting = participants.map(p => p.name).filter(n => n.toLowerCase().includes(val)).map(name => ({name, inMeeting: true}));
-        const inDb = allNamesCache.filter(n => n.toLowerCase().includes(val) && !inMeetingSet.has(n.toLowerCase())).slice(0, 15).map(name => ({name, inMeeting: false}));
+        const inMeeting = participants.map(p => p.name).filter(n => !isPendingSpeakerName(n) && matchesThaiFuzzy(n, val)).map(name => ({name, inMeeting: true}));
+        const inDb = allNamesCache.filter(n => matchesThaiFuzzy(n, val) && !inMeetingSet.has(n.toLowerCase())).slice(0, 15).map(name => ({name, inMeeting: false}));
         items = [...inMeeting, ...inDb];
     }
 
@@ -5235,9 +5751,15 @@ document.getElementById('edit-name-save').addEventListener('click', () => {
     } else if (editingParticipantId !== null) {
         const p = participants.find(x => x.id === editingParticipantId);
         if (p) {
+            const oldName = p.name;
+            const shouldReplace = Boolean(document.getElementById('edit-name-replace-cb')?.checked);
             p.name = newName;
+            if (shouldReplace && oldName !== newName) {
+                replaceSpeakerNameInTranscript(oldName, newName);
+            }
             renderParticipants(); if (layoutModeIndex === 1) renderSeatingPanel();
-            markUnsaved('session'); debouncedSaveSession(); saveNamesToCacheBatch([newName]);
+            markUnsaved('session'); debouncedSaveSession();
+            if (!isPendingSpeakerName(newName)) saveNamesToCacheBatch([newName]);
         }
     } else {
         const cleanAdd = newName.replace(/\s+/g, ' ').trim();
@@ -5347,11 +5869,368 @@ function refreshAiKeyButtonUI() {
     if (!btn) return;
     const hasKey = Boolean(getGeminiApiKey());
     const keySvg = '<svg class="ui-ico" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>';
+    const chevSvg = '<svg class="settings-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>';
     btn.innerHTML = hasKey
-        ? `<span class="status-dot live"></span><span>Gemini AI พร้อมใช้ (${escapeHtml(getGeminiModel())})</span>`
-        : `${keySvg}<span>ตั้งค่า Gemini API Key</span>`;
+        ? `<span class="settings-nav-left"><span class="status-dot live"></span><span>Gemini AI พร้อมใช้ (${escapeHtml(getGeminiModel())})</span></span>${chevSvg}`
+        : `<span class="settings-nav-left">${keySvg}<span>ตั้งค่า Gemini API Key</span></span>${chevSvg}`;
 }
 refreshAiKeyButtonUI();
+
+// ── Unknown Speaker Lookup (Pending [รอชื่อ] + Thai Fuzzy Local DB + Gemini Google Search Grounding) ──
+let _lookupResolveParticipantId = null;
+const _speakerLookupCache = new Map(); // queryLower -> [{ name, role }]
+
+function setLookupStatus(text, isErr = false, showKeyShortcut = false) {
+    const el = document.getElementById('lookup-status-bar');
+    if (!el) return;
+    el.innerHTML = '';
+    if (!text) {
+        el.className = 'lookup-status';
+        return;
+    }
+    el.className = 'lookup-status visible' + (isErr ? ' err' : '');
+    const sp = document.createElement('span');
+    sp.textContent = text;
+    el.appendChild(sp);
+    if (showKeyShortcut) {
+        const kBtn = document.createElement('button');
+        kBtn.type = 'button';
+        kBtn.className = 'btn-secondary';
+        kBtn.style.cssText = 'padding:0.2rem 0.55rem;font-size:0.74rem;flex-shrink:0;';
+        kBtn.textContent = 'ตั้งค่า API Key';
+        kBtn.addEventListener('click', openAiKeyModal);
+        el.appendChild(kBtn);
+    }
+}
+
+function openGoogleImagesSearch(queryStr) {
+    const q = String(queryStr || '').trim();
+    if (!q) return;
+    const url = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+function applyResolvedOrNewSpeaker(realName) {
+    const clean = String(realName || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+
+    if (_lookupResolveParticipantId !== null) {
+        const target = participants.find(x => x.id === _lookupResolveParticipantId);
+        if (target) {
+            const oldName = target.name;
+            const duplicateOther = participants.find(x => x.id !== target.id && x.name.replace(/\s+/g, ' ').trim().toLowerCase() === clean.toLowerCase());
+            if (duplicateOther) {
+                // Merge into existing real participant & transfer seat if assigned
+                Object.keys(seatingLayout.seats).forEach(k => {
+                    if (seatingLayout.seats[k] === target.id) seatingLayout.seats[k] = duplicateOther.id;
+                });
+                participants = participants.filter(x => x.id !== target.id);
+                if (activeParticipantId === target.id) activeParticipantId = duplicateOther.id;
+            } else {
+                target.name = clean;
+            }
+            replaceSpeakerNameInTranscript(oldName, clean);
+            renderParticipants();
+            if (layoutModeIndex === 1) renderSeatingPanel();
+            markUnsaved('session');
+            debouncedSaveSession();
+            if (!isPendingSpeakerName(clean)) saveNamesToCacheBatch([clean]);
+        }
+        _lookupResolveParticipantId = null;
+        closeModal('speaker-lookup-modal');
+        return;
+    }
+
+    // Add new speaker (deduped) and immediately insert into transcript
+    let existing = participants.find(x => x.name.replace(/\s+/g, ' ').trim().toLowerCase() === clean.toLowerCase());
+    if (!existing) {
+        existing = { id: nextId++, name: clean };
+        participants.push(existing);
+        renderParticipants();
+        if (layoutModeIndex === 1) renderSeatingPanel();
+        markUnsaved('session');
+        debouncedSaveSession();
+        if (!isPendingSpeakerName(clean)) saveNamesToCacheBatch([clean]);
+    }
+    closeModal('speaker-lookup-modal');
+    selectParticipant(existing.id);
+}
+
+function renderLookupLocalMatches(query) {
+    const wrap = document.getElementById('lookup-local-wrap');
+    const list = document.getElementById('lookup-local-results');
+    if (!wrap || !list) return;
+    const q = String(query || '').trim();
+    list.innerHTML = '';
+    if (!q) {
+        wrap.style.display = 'none';
+        return;
+    }
+
+    const seen = new Set();
+    const matches = [];
+    participants.forEach(p => {
+        if (!isPendingSpeakerName(p.name) && matchesThaiFuzzy(p.name, q)) {
+            const k = p.name.toLowerCase();
+            if (!seen.has(k)) { seen.add(k); matches.push({ name: p.name, role: 'อยู่ในห้องประชุมนี้แล้ว' }); }
+        }
+    });
+    allNamesCache.forEach(nm => {
+        if (matches.length >= 8) return;
+        if (matchesThaiFuzzy(nm, q)) {
+            const k = nm.toLowerCase();
+            if (!seen.has(k)) { seen.add(k); matches.push({ name: nm, role: 'จากฐานข้อมูลบุคคลในเครื่อง' }); }
+        }
+    });
+
+    if (!matches.length) {
+        wrap.style.display = 'none';
+        return;
+    }
+
+    matches.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'lookup-card';
+        const info = document.createElement('div');
+        info.className = 'lookup-card-info';
+        const nm = document.createElement('div');
+        nm.className = 'lookup-card-name';
+        nm.textContent = m.name;
+        const rl = document.createElement('div');
+        rl.className = 'lookup-card-role';
+        rl.textContent = m.role;
+        info.append(nm, rl);
+
+        const btns = document.createElement('div');
+        btns.className = 'lookup-card-btns';
+        const imgBtn = document.createElement('button');
+        imgBtn.type = 'button';
+        imgBtn.className = 'btn-secondary';
+        imgBtn.style.cssText = 'padding:0.28rem 0.5rem;font-size:0.76rem;';
+        imgBtn.textContent = 'ดูรูป';
+        imgBtn.addEventListener('click', () => openGoogleImagesSearch(m.name));
+
+        const useBtn = document.createElement('button');
+        useBtn.type = 'button';
+        useBtn.className = 'btn-primary';
+        useBtn.style.cssText = 'padding:0.28rem 0.6rem;font-size:0.78rem;';
+        useBtn.textContent = _lookupResolveParticipantId !== null ? 'แทนที่ชื่อนี้' : 'ใช้ชื่อนี้';
+        useBtn.addEventListener('click', () => applyResolvedOrNewSpeaker(m.name));
+
+        btns.append(imgBtn, useBtn);
+        card.append(info, btns);
+        list.appendChild(card);
+    });
+    wrap.style.display = 'block';
+}
+
+function renderLookupAiResults(items) {
+    const wrap = document.getElementById('lookup-ai-wrap');
+    const list = document.getElementById('lookup-ai-results');
+    if (!wrap || !list) return;
+    list.innerHTML = '';
+    if (!Array.isArray(items) || !items.length) {
+        wrap.style.display = 'none';
+        return;
+    }
+
+    items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'lookup-card';
+        const info = document.createElement('div');
+        info.className = 'lookup-card-info';
+        const nm = document.createElement('div');
+        nm.className = 'lookup-card-name';
+        nm.textContent = item.name;
+        const rl = document.createElement('div');
+        rl.className = 'lookup-card-role';
+        rl.textContent = item.role || 'ผู้เกี่ยวข้อง / ข้าราชการ / บุคคลสาธารณะ';
+        info.append(nm, rl);
+
+        const btns = document.createElement('div');
+        btns.className = 'lookup-card-btns';
+        const imgBtn = document.createElement('button');
+        imgBtn.type = 'button';
+        imgBtn.className = 'btn-secondary';
+        imgBtn.style.cssText = 'padding:0.28rem 0.5rem;font-size:0.76rem;';
+        imgBtn.textContent = 'ดูรูป';
+        imgBtn.addEventListener('click', () => openGoogleImagesSearch(`${item.name} ${item.role || ''}`.trim()));
+
+        const useBtn = document.createElement('button');
+        useBtn.type = 'button';
+        useBtn.className = 'btn-primary';
+        useBtn.style.cssText = 'padding:0.28rem 0.6rem;font-size:0.78rem;';
+        useBtn.textContent = _lookupResolveParticipantId !== null ? 'แทนที่ชื่อนี้' : 'ใช้ชื่อนี้';
+        useBtn.addEventListener('click', () => applyResolvedOrNewSpeaker(item.name));
+
+        btns.append(imgBtn, useBtn);
+        card.append(info, btns);
+        list.appendChild(card);
+    });
+    wrap.style.display = 'block';
+}
+
+async function lookupSpeakerWithGeminiGoogle(query) {
+    const apiKey = getGeminiApiKey();
+    if (!apiKey) {
+        const err = new Error('ยังไม่ได้ตั้งค่า Gemini API Key (กดปุ่ม "ดูรูป Google" ฟรี หรือใส่ Key ก่อน)');
+        err.code = 'NO_KEY';
+        throw err;
+    }
+    const cacheKey = query.replace(/\s+/g, ' ').trim().toLowerCase();
+    if (_speakerLookupCache.has(cacheKey)) {
+        return { items: _speakerLookupCache.get(cacheKey), cached: true };
+    }
+
+    const model = getGeminiModel();
+    const prompt = [
+        'คุณเป็นผู้ช่วยเจ้าหน้าที่บันทึกการประชุมคณะกรรมาธิการสภาผู้แทนราษฎร ประเทศไทย',
+        `ผู้ใช้ได้ยินชื่อหรือเศษคำของผู้ชี้แจงไม่ชัดดังนี้: "${query}"`,
+        'จงใช้ Google Search ค้นหาบุคคลจริงในประเทศไทย (ข้าราชการ ผู้บริหาร หน่วยงานรัฐ สส. สว. นักวิชาการ หรือผู้แทนภาคเอกชน) ที่ตรงหรือเสียงใกล้เคียงมากที่สุด 1 ถึง 5 คน',
+        'ตอบกลับเป็น JSON Array เท่านั้น ไม่มีคำอธิบายอื่น รูปแบบ:',
+        '[{"name":"คำนำหน้าชื่อ นามสกุล","role":"ตำแหน่งและหน่วยงานโดยย่อ"}]',
+        'กฎสำคัญ: ระบุเฉพาะชื่อบุคคลจริงที่พบจากผลค้นหา ห้ามเดาชื่อมั่วเอง ถ้าไม่พบเลยให้ตอบ []'
+    ].join('\n');
+
+    const res = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+            model,
+            store: false,
+            input: prompt,
+            tools: [{ type: 'google_search' }]
+        })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        throw new Error(data?.error?.message || `HTTP ${res.status}`);
+    }
+
+    const outputs = Array.isArray(data.outputs) ? data.outputs : [];
+    const textPart = [...outputs].reverse().find(o => o && o.type === 'text' && typeof o.text === 'string');
+    const raw = (textPart?.text || '').trim();
+    const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    const arrMatch = cleaned.match(/\[[\s\S]*\]/);
+    if (!arrMatch) return { items: [], cached: false };
+    let parsed = [];
+    try { parsed = JSON.parse(arrMatch[0]); } catch (e) { parsed = []; }
+    const items = (Array.isArray(parsed) ? parsed : [])
+        .map(it => ({
+            name: String(it?.name || '').replace(/\s+/g, ' ').trim(),
+            role: String(it?.role || '').replace(/\s+/g, ' ').trim()
+        }))
+        .filter(it => it.name.length >= 4)
+        .slice(0, 5);
+    _speakerLookupCache.set(cacheKey, items);
+    return { items, cached: false };
+}
+
+function openSpeakerLookupModal(opts = {}) {
+    const { resolveParticipantId = null, initialQuery = '' } = opts;
+    _lookupResolveParticipantId = resolveParticipantId;
+    const banner = document.getElementById('lookup-resolve-banner');
+    const bannerTxt = document.getElementById('lookup-resolve-text');
+    const createPendingBtn = document.getElementById('lookup-create-pending-btn');
+    const inp = document.getElementById('lookup-query-input');
+
+    if (resolveParticipantId !== null) {
+        const p = participants.find(x => x.id === resolveParticipantId);
+        if (banner && bannerTxt) {
+            bannerTxt.textContent = `กำลังแทนที่ชื่อจริงให้: ${p ? p.name : ''} (จะแก้ทุกบรรทัดในตอนนี้อัตโนมัติ)`;
+            banner.classList.add('visible');
+        }
+        if (createPendingBtn) createPendingBtn.style.display = 'none';
+    } else {
+        if (banner) banner.classList.remove('visible');
+        if (createPendingBtn) createPendingBtn.style.display = '';
+    }
+
+    setLookupStatus('');
+    renderLookupAiResults([]);
+    if (inp) inp.value = initialQuery || '';
+    renderLookupLocalMatches(initialQuery || '');
+    openModal('speaker-lookup-modal');
+    setTimeout(() => inp?.focus(), 60);
+}
+
+document.getElementById('quick-lookup-speaker-btn')?.addEventListener('click', () => {
+    const curQ = (document.getElementById('participants-search')?.value || '').trim();
+    openSpeakerLookupModal({ initialQuery: curQ });
+});
+document.getElementById('open-speaker-lookup-btn')?.addEventListener('click', () => {
+    closeMenu();
+    openSpeakerLookupModal({});
+});
+document.getElementById('edit-name-open-lookup')?.addEventListener('click', () => {
+    const q = (document.getElementById('edit-name-input')?.value || '').trim();
+    const resolveId = (editingParticipantId !== null && !(typeof editingParticipantId === 'string' && editingParticipantId.startsWith('seat:')))
+        ? editingParticipantId
+        : null;
+    closeModal('edit-name-modal');
+    openSpeakerLookupModal({ resolveParticipantId: resolveId, initialQuery: q });
+});
+document.getElementById('lookup-cancel-resolve-btn')?.addEventListener('click', () => {
+    _lookupResolveParticipantId = null;
+    document.getElementById('lookup-resolve-banner')?.classList.remove('visible');
+    const btn = document.getElementById('lookup-create-pending-btn');
+    if (btn) btn.style.display = '';
+    renderLookupLocalMatches(document.getElementById('lookup-query-input')?.value || '');
+});
+document.getElementById('lookup-query-input')?.addEventListener('input', e => {
+    renderLookupLocalMatches(e.target.value);
+});
+document.getElementById('lookup-query-input')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        if (_lookupResolveParticipantId === null) {
+            document.getElementById('lookup-ai-search-btn')?.click();
+        } else {
+            document.getElementById('lookup-ai-search-btn')?.click();
+        }
+    }
+});
+document.getElementById('lookup-create-pending-btn')?.addEventListener('click', () => {
+    const raw = (document.getElementById('lookup-query-input')?.value || '').replace(/\s+/g, ' ').trim();
+    const pendingCount = participants.filter(p => isPendingSpeakerName(p.name)).length + 1;
+    const tag = `[รอชื่อ: ${raw || ('ผู้พูด ' + pendingCount)}]`;
+    applyResolvedOrNewSpeaker(tag);
+});
+document.getElementById('lookup-google-img-btn')?.addEventListener('click', () => {
+    const q = (document.getElementById('lookup-query-input')?.value || '').trim();
+    if (!q) {
+        setLookupStatus('พิมพ์เศษชื่อหรือหน่วยงานก่อนกดดูรูปครับ', true);
+        return;
+    }
+    openGoogleImagesSearch(q);
+});
+document.getElementById('lookup-ai-search-btn')?.addEventListener('click', async () => {
+    const q = (document.getElementById('lookup-query-input')?.value || '').trim();
+    if (!q) {
+        setLookupStatus('พิมพ์เศษชื่อหรือหน่วยงาน เช่น "มานพ กรมส่งเสริม" ก่อนกดค้นครับ', true);
+        return;
+    }
+    const btn = document.getElementById('lookup-ai-search-btn');
+    if (btn) btn.disabled = true;
+    setLookupStatus('กำลังค้น Google ผ่าน Gemini AI...');
+    try {
+        const { items, cached } = await lookupSpeakerWithGeminiGoogle(q);
+        renderLookupAiResults(items);
+        if (items.length) {
+            setLookupStatus(cached ? `พบ ${items.length} รายชื่อ (จากแคชในเครื่อง · 0 API)` : `พบ ${items.length} รายชื่อที่ใกล้เคียง — กด "ดูรูป" เทียบหน้า หรือกดเลือกใช้ได้ทันที`);
+        } else {
+            setLookupStatus('ยังไม่พบรายชื่อที่ตรงชัดเจน ลองเพิ่มคำว่าตำแหน่ง/หน่วยงาน หรือกด "ดูรูป Google"', true);
+        }
+    } catch (err) {
+        setLookupStatus(`สืบชื่อไม่สำเร็จ: ${err.message || 'ตรวจสอบ API Key หรือเน็ต'}`, true, err.code === 'NO_KEY');
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+});
 
 function openAiKeyModal() {
     const inp = document.getElementById('gemini-api-key-input');
@@ -5940,11 +6819,11 @@ function attachMultiLineAutocomplete(taEl, listEl, prioritizeInMeeting) {
         let matches = [];
         if (prioritizeInMeeting) {
             const inMeetingSet = new Set(participants.map(p => p.name.toLowerCase()));
-            const m1 = participants.map(p => p.name).filter(n => n.toLowerCase().includes(val)).map(name => ({name, inMeeting: true}));
-            const m2 = allNamesCache.filter(n => n.toLowerCase().includes(val) && !inMeetingSet.has(n.toLowerCase())).slice(0, 8).map(name => ({name, inMeeting: false}));
+            const m1 = participants.map(p => p.name).filter(n => !isPendingSpeakerName(n) && matchesThaiFuzzy(n, val)).map(name => ({name, inMeeting: true}));
+            const m2 = allNamesCache.filter(n => matchesThaiFuzzy(n, val) && !inMeetingSet.has(n.toLowerCase())).slice(0, 8).map(name => ({name, inMeeting: false}));
             matches = [...m1, ...m2].slice(0, 10);
         } else {
-            matches = allNamesCache.filter(n => n.toLowerCase().includes(val)).slice(0, 8).map(name => ({name, inMeeting: false}));
+            matches = allNamesCache.filter(n => matchesThaiFuzzy(n, val)).slice(0, 8).map(name => ({name, inMeeting: false}));
         }
         if (!matches.length) { listEl.style.display = 'none'; return; }
 

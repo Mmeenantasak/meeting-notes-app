@@ -506,7 +506,63 @@ try {
     }
   });
 
-  await runCase('14. Zero uncaught page errors or console errors across entire suite', async () => {
+  await runCase('14. Unknown Speaker [รอชื่อ] + Replace-All, Thai Phonetic Fuzzy Search, & Redesigned Settings Drawer', async () => {
+    // Switch back to desktop viewport cleanly
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    // 1) Thai Phonetic Fuzzy Search: misheard spelling 'กันยานัด' must match 'นางสาวกัญญาณัฏฐ์ อ่อนศรี'
+    await page.fill('#participants-search', 'กันยานัด');
+    const visibleAfterFuzzy = await page.locator('#participants-grid .participant-box').evaluateAll(els =>
+      els.filter(el => el.style.display !== 'none').map(el => el.querySelector('h3')?.textContent || '')
+    );
+    assert(visibleAfterFuzzy.some(n => n.includes('กัญญาณัฏฐ์')), `Thai phonetic search failed for กันยานัด: ${JSON.stringify(visibleAfterFuzzy)}`);
+    await page.click('#participants-search-clear');
+
+    // 2) Create [รอชื่อ: มานพ กรมส่งเสริม] via Speaker Lookup Modal & insert twice into transcript
+    await page.click('#quick-lookup-speaker-btn');
+    await page.waitForSelector('#speaker-lookup-modal:not(.hidden)');
+    await page.fill('#lookup-query-input', 'มานพ กรมส่งเสริม');
+    await page.click('#lookup-create-pending-btn');
+    await page.waitForSelector('#speaker-lookup-modal', { state: 'hidden' });
+
+    const pendingCard = page.locator('#participants-grid .participant-box.pending-speaker').first();
+    assert(await pendingCard.isVisible(), 'Pending speaker card not created');
+    await pendingCard.click(); // insert 2nd time
+    const beforeReplaceFull = await page.evaluate(() => window.__mnPerfApi.getFullText());
+    const occurrencesBefore = (beforeReplaceFull.match(/\[รอชื่อ: มานพ กรมส่งเสริม\]/g) || []).length;
+    assert(occurrencesBefore >= 2, `Expected >=2 pending tags in transcript, got ${occurrencesBefore}`);
+
+    // 3) Click 'สืบชื่อ' chip on pending card -> verify resolve banner + local fuzzy match (0 API)
+    await pendingCard.locator('.pending-resolve-chip').click();
+    await page.waitForSelector('#speaker-lookup-modal:not(.hidden)');
+    assert(await page.isVisible('#lookup-resolve-banner.visible'), 'Resolve banner did not appear');
+    const prefilledQ = await page.inputValue('#lookup-query-input');
+    assert(prefilledQ === 'มานพ กรมส่งเสริม', `Expected prefilled hint, got ${prefilledQ}`);
+
+    // Verify 0-API local fuzzy search inside lookup modal finds 'นางสาวกัญญาณัฏฐ์ อ่อนศรี' when typing 'กันยานัด'
+    await page.fill('#lookup-query-input', 'กันยานัด');
+    await page.waitForSelector('#lookup-local-wrap', { state: 'visible' });
+    const localTxt = await page.textContent('#lookup-local-results');
+    assert(localTxt.includes('กัญญาณัฏฐ์'), `Local lookup fuzzy match missing กัญญาณัฏฐ์: ${localTxt}`);
+
+    // Resolve via Replace-All to 'นางสาวกัญญาณัฏฐ์ อ่อนศรี'
+    await page.locator('#lookup-local-results .btn-primary').first().click();
+    await page.waitForSelector('#speaker-lookup-modal', { state: 'hidden' });
+
+    const afterReplaceFull = await page.evaluate(() => window.__mnPerfApi.getFullText());
+    assert(!afterReplaceFull.includes('[รอชื่อ: มานพ กรมส่งเสริม]'), 'Pending speaker tag still remains after Replace-All!');
+    assert(afterReplaceFull.includes('นางสาวกัญญาณัฏฐ์ อ่อนศรี  :  '), 'Replaced real speaker name missing in transcript!');
+
+    // 4) Redesigned Settings Drawer structure & close button
+    await page.click('#hamburger-btn');
+    await page.waitForSelector('#hamburger-menu.open');
+    assert(await page.isVisible('.settings-drawer-hdr'), 'Redesigned settings header not visible');
+    assert(await page.isVisible('#open-speaker-lookup-btn'), 'Speaker lookup button missing in Settings drawer');
+    await page.click('#menu-close-btn');
+    await page.waitForSelector('#hamburger-menu:not(.open)');
+  });
+
+  await runCase('15. Zero uncaught page errors or console errors across entire suite', async () => {
     assert(pageErrors.length === 0, `Page errors occurred: ${pageErrors.join(' | ')}`);
     assert(consoleErrors.length === 0, `Console errors occurred: ${consoleErrors.join(' | ')}`);
   });
