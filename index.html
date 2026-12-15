@@ -109,6 +109,33 @@
             --panel-shadow: 0 8px 28px rgba(24, 96, 102, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
         }
 
+        .theme-paper {
+            color-scheme: light;
+            --bg-gradient-start: #F8F0DD;
+            --bg-gradient-end: #F3EBD9;
+            --bg-ambient:
+                radial-gradient(ellipse 68% 55% at 12% 8%, rgba(234, 226, 208, 0.55) 0%, rgba(234, 226, 208, 0) 70%),
+                radial-gradient(ellipse 62% 52% at 88% 12%, rgba(76, 116, 36, 0.06) 0%, rgba(76, 116, 36, 0) 68%),
+                linear-gradient(160deg, #F8F0DD 0%, #F3EBD9 100%);
+            --bg-panel: rgba(253, 250, 243, 0.88);
+            --bg-glass-elevated: rgba(253, 250, 243, 0.96);
+            --bg-panel-solid: #FDFAF3;
+            --bg-overlay-solid: #FDFAF3;
+            --bg-subtle: #EFE7D6;
+            --text-primary: #3B3A35;
+            --text-secondary: #7A7466;
+            --border-color: rgba(148, 134, 108, 0.28);
+            --accent-color: #4C7424;
+            --accent-bg: rgba(76, 116, 36, 0.13);
+            --accent-border: rgba(76, 116, 36, 0.44);
+            --focus-ring: rgba(76, 116, 36, 0.24);
+            --btn-base-bg: #4C7424;
+            --btn-base-hover: #3D5E1C;
+            --btn-text: #FDFAF3;
+            --card-shadow: 0 2px 8px rgba(92, 78, 52, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            --panel-shadow: 0 8px 26px rgba(92, 78, 52, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
         *, *::before, *::after { box-sizing: border-box; }
         html, body {
             position: fixed;
@@ -1212,8 +1239,8 @@
         .menu-toggle.on::after { transform: translateX(18px); }
         .theme-pills {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.35rem;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.38rem;
             margin: 0.25rem 0 0.55rem;
         }
         .theme-pill-btn {
@@ -2334,6 +2361,9 @@
             </button>
             <button type="button" class="theme-pill-btn" data-theme="aqua" title="Pantone 14-4812 TCX Aqua Splash">
                 <span class="theme-swatch" style="background:#85CED1;"></span>Aqua
+            </button>
+            <button type="button" class="theme-pill-btn" data-theme="paper" title="Warm Paper — โทนครีมกระดาษ & เขียวมะกอกถนอมสายตา">
+                <span class="theme-swatch" style="background:#F8F0DD;border:1.5px solid #4C7424;"></span>ครีมกระดาษ
             </button>
         </div>
         <div style="margin:0.45rem 0 0.55rem;">
@@ -3681,11 +3711,12 @@ syncCollapsedHeaderSummary();
 
 // ── Theme Selector (Dark / Light / Pantone 14-4812 TCX Aqua Splash) ──
 const themeMeta = document.querySelector('meta[name="theme-color"]');
-const THEME_META_COLORS = { dark: '#0F1219', light: '#F2F5FB', aqua: '#85CED1' };
+const THEME_META_COLORS = { dark: '#0F1219', light: '#F2F5FB', aqua: '#85CED1', paper: '#F3EBD9' };
 function applyTheme(mode) {
-    const valid = (mode === 'light' || mode === 'aqua' || mode === 'dark') ? mode : 'dark';
+    const valid = (mode === 'light' || mode === 'aqua' || mode === 'paper' || mode === 'dark') ? mode : 'dark';
     document.body.classList.toggle('dark', valid === 'dark');
     document.body.classList.toggle('theme-aqua', valid === 'aqua');
+    document.body.classList.toggle('theme-paper', valid === 'paper');
     document.documentElement.style.colorScheme = (valid === 'dark') ? 'dark' : 'light';
     document.querySelectorAll('#theme-pills .theme-pill-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.theme === valid);

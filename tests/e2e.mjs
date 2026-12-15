@@ -133,6 +133,19 @@ try {
     assert(aquaCheck.colorScheme === 'light', `Expected light colorScheme for aqua, got ${aquaCheck.colorScheme}`);
     assert(!aquaCheck.menuBg.includes('rgba(') || aquaCheck.menuBg.endsWith(', 1)'), `Menu not opaque: ${aquaCheck.menuBg}`);
 
+    // Switch to Warm Paper (Cream & Olive)
+    await page.click('#theme-pills [data-theme="paper"]');
+    const paperCheck = await page.evaluate(() => ({
+      hasClass: document.body.classList.contains('theme-paper'),
+      colorScheme: document.documentElement.style.colorScheme,
+      bgStart: getComputedStyle(document.body).getPropertyValue('--bg-gradient-start').trim().toUpperCase(),
+      accent: getComputedStyle(document.body).getPropertyValue('--accent-color').trim().toUpperCase()
+    }));
+    assert(paperCheck.hasClass, 'theme-paper class not applied');
+    assert(paperCheck.colorScheme === 'light', `Expected light colorScheme for paper, got ${paperCheck.colorScheme}`);
+    assert(paperCheck.bgStart === '#F8F0DD', `Expected #F8F0DD paper bg, got ${paperCheck.bgStart}`);
+    assert(paperCheck.accent === '#4C7424', `Expected #4C7424 olive accent, got ${paperCheck.accent}`);
+
     // Switch font to IBM Plex Sans Thai
     await page.selectOption('#font-family-select', 'IBM Plex Sans Thai');
     const appFont = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--app-font'));
